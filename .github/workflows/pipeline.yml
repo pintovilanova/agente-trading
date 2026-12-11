@@ -3,13 +3,13 @@ name: 00 - 🚀 Pipeline Diária de Trading Institucional
 on:
   schedule:
     - cron: '0 21 * * 1-5'
-  workflow_dispatch: 
+  workflow_dispatch:
 
 jobs:
   execucao-diaria:
     name: ⚙️ Operação e Auditoria
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Aceder ao Repositório
         uses: actions/checkout@v4
@@ -59,7 +59,7 @@ jobs:
           TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python 01_extrator_europa.py
-      
+
       - name: 🚀 07 - Executar Motor Breakout (VCP)
         continue-on-error: true
         env:
@@ -183,7 +183,7 @@ jobs:
         run: python 17_motor_rsi_drop_rebound.py
 
       # ==========================================================
-      # AUDITORIA HIT AND RUN (MOMENTUM BURST & SQUEEZE)
+      # AUDITORIA HIT AND RUN & POSITION SWING
       # ==========================================================
       - name: 🚀 18 - Executar Motor Momentum Burst (Explosão de Volume)
         continue-on-error: true
@@ -224,6 +224,16 @@ jobs:
           TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python 21_motor_confluencia.py
+
+      - name: 🏔️ 22 - Executar Motor Stage 2 / 52W High Breakout
+        continue-on-error: true
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
+          TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python 22_motor_stage2_breakout.py
 
       # ==========================================================
       # 4. AUDITORIA FINAL IA (Corre e envia o que foi recolhido)
