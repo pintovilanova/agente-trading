@@ -187,7 +187,7 @@ def verificar_regime_mercado():
                 "tp_mult": 2.5,
                 "rs_min": 90.0,
                 "fator_risco": 0.0,
-                "msg": f"SPY abaixo da SMA200 (${close_hoje:.2f} <${sma200:.2f}{tag_vix}) — Position Swings Stage 2 bloqueados em regime baixista."
+                "msg": f"SPY abaixo da SMA200 (${close_hoje:.2f} < ${sma200:.2f}{tag_vix}) — Position Swings Stage 2 bloqueados em regime baixista."
             }
 
         if close_hoje < ema20 or (vix_atual is not None and vix_atual > 23.0):
@@ -198,7 +198,7 @@ def verificar_regime_mercado():
                 "rs_min": 85.0,
                 "fator_risco": 0.50,
                 "msg": (
-                    f"SPY em consolidação/cautela (${close_hoje:.2f} - EMA20: ${ema20:.2f} - SMA200:${sma200:.2f}{tag_vix}) — "
+                    f"SPY em consolidação/cautela (${close_hoje:.2f} - EMA20: ${ema20:.2f} - SMA200: ${sma200:.2f}{tag_vix}) — "
                     f"Stage 2 Seletivo: apenas líderes RS >= 85 - TP 2.5R - Lote 50%."
                 )
             }
@@ -210,7 +210,7 @@ def verificar_regime_mercado():
             "rs_min": 80.0,
             "fator_risco": 1.0,
             "msg": (
-                f"SPY em tendência (${close_hoje:.2f} > EMA20 ${ema20:.2f} > SMA200${sma200:.2f} - "
+                f"SPY em tendência (${close_hoje:.2f} > EMA20 ${ema20:.2f} > SMA200 ${sma200:.2f} - "
                 f"Var: {var_dia:+.2f}%{tag_vix}) — RS >= 80 - TP 3.0R - Lote 100%."
             )
         }
@@ -282,7 +282,7 @@ risco_fixo_usd = limpar_float(configs_dict.get("RISCO_MAXIMO_USD"))
 risco_base_usd = risco_fixo_usd if (risco_fixo_usd and risco_fixo_usd > 0) else (capital * pct_risco)
 vol_diaria_usd = round(risco_base_usd * regime_macro["fator_risco"], 2) if regime_macro["autorizado"] else 0.0
 
-print(f"[CONFIG] Capital Total: ${capital:,.2f} - Risco Base: ${risco_base_usd:,.2f} - Risco Ajustado ({regime_macro['modo']}):${vol_diaria_usd:,.2f} USD")
+print(f"[CONFIG] Capital Total: ${capital:,.2f} - Risco Base: ${risco_base_usd:,.2f} - Risco Ajustado ({regime_macro['modo']}): ${vol_diaria_usd:,.2f} USD")
 print(f"[MACRO] {regime_macro['msg']}\n")
 
 mapa_setores_watchlist = {}
@@ -377,4 +377,323 @@ for chave_pos, info in posicoes_ativas_dict.items():
             dias_uteis = calcular_dias_uteis(data_abertura)
             tag_tempo = f" - {dias_uteis}d úteis" if dias_uteis is not None else ""
 
-            preco_atual, atr_calc, sma20, sma50, maxima_efetiva = obter_dados_posicao_m22(ticker
+            preco_atual, atr_calc, sma20, sma50, maxima_efetiva = obter_dados_posicao_m22(ticker, dt_abertura)
+
+            stop = limpar_float(info.get("stopAtual")) or limpar_float(info.get("stopLoss")) or 0.0
+            entrada = limpar_float(info.get("precoEntrada")) or preco_atual
+
+            if preco_atual == 0.0:
+                preco_atual = entrada
+                maxima_efetiva = entrada
+
+            if stop <= 0 and atr_calc > 0 and entrada > 0:
+                stop = round(entrada - (atr_calc * 2.0), 2)
+
+            risco_inicial = entrada - stop if entrada > stop else (atr_calc * 2.0 if atr_calc > 0 else 0.0)
+            r_atual = ((preco_atual - entrada) / risco_inicial) if risco_inicial > 0 else 0.0
+            r_maximo = ((maxima_efetiva - entrada) / risco_inicial) if risco_inicial > 0 else 0.0
+
+            tp_sheets = (
+                limpar_float(info.get("alvoTp"))
+                or limpar_float(info.get("takeProfit"))
+                or limpar_float(info.get("alvo_tp"))
+                or 0.0
+            )
+            alvo_tp = tp_sheets if tp_sheets > (entrada * 1.01) else (round(entrada + risco_inicial * regime_macro["tp_mult"], 2) if risco_inicial > 0 else 0.0)
+            label_alvo = f"${alvo_tp}" if alvo_tp > 0 else "Trailing SMA50"
+            qtd = info.get("quantidade", "N/A")
+
+            novo_stop = stop
+            if r_maximo >= 3.0 and sma50 > 0:
+                candidato_sma50 = round(sma50 - (0.5 * atr_calc), 2)
+                if candidato_sma50 > novo_stop:
+                    novo_stop = candidato_sma50
+            elif r_maximo >= 1.5:
+                be_minimo = round(entrada * 1.002, 2)
+                candidato_sma20 = round(sma20 - (0.5 * atr_calc), 2) if sma20 > 0 else be_minimo
+                candidato_protecao = max(be_minimo, candidato_sma20)
+                if candidato_protecao > novo_stop:
+                    novo_stop = candidato_protecao
+
+            if stop > 0 and preco_atual <= stop:
+                acao = f"🚨 STOP LOSS ATINGIDO (${stop})! Recomendado LIQUIDAR POSIÇÃO (LOSS)."
+                alerta_gestao_urgente = True
+            elif novo_stop > stop and preco_atual > entrada:
+                patamar_label = "+3.0R (Trailing SMA50)" if r_maximo >= 3.0 else "+1.5R (BE / SMA20)"
+                acao = f"🛡️ SUBIR TRAILING STOP{tag_tempo} [{patamar_label}]: Alterar Stop de ${stop} para **${novo_stop}** - Alvo Ref: {label_alvo}."
+                alerta_gestao_urgente = True
+            elif alvo_tp > 0 and preco_atual >= alvo_tp:
+                acao = f"🎯 ALVO 3.0R ALCANÇADO ({label_alvo})! Podes realizar parcial (50%) e rastrear o resto pela SMA50 (${round(sma50 - 0.5*atr_calc, 2) if sma50 > 0 else novo_stop})."
+                alerta_gestao_urgente = True
+            else:
+                acao = f"⏳ MANTER POSITION SWING ({r_atual:+.2f}R{tag_tempo}). Alvo Ref: {label_alvo} - Stop: ${stop}."
+
+            bloco_posicoes_ativas += (
+                f"📌 [{status}] {ticker} ({chave_pos}) - Qtd: {qtd} - Entrada: ${entrada} - "
+                f"Atual: ${preco_atual} - {acao}\n"
+            )
+        except Exception as e:
+            print(f"[ERRO] Falha ao auditar posição ativa {chave_pos}: {e}")
+
+
+# ===================================================================
+# 4. MOTOR MATEMÁTICO: STAGE 2 / 52-WEEK HIGH & DARVAS BOX BREAKOUT
+# ===================================================================
+def analisar_stage2_breakout(ativo_info):
+    try:
+        rs_score = limpar_float(ativo_info.get("rs_score")) or 0.0
+        if rs_score < regime_macro["rs_min"]:
+            return None
+
+        ticker = str(ativo_info.get("ticker", "")).strip().upper().replace(".", "-")
+        if not ticker or ticker == "#N/A" or ticker == "NONE":
+            return None
+        if ticker == "BRK-A":
+            ticker = "BRK-B"
+        if ticker in tickers_ativos_set:
+            return None
+
+        nome_empresa = ativo_info.get("nome") or ativo_info.get("nomeEmpresa") or ativo_info.get("name") or "N/A"
+        setor = str(
+            ativo_info.get("setor")
+            or ativo_info.get("setorAtivo")
+            or ativo_info.get("sector")
+            or ativo_info.get("Setor")
+            or ""
+        ).strip()
+
+        if setor and setor.lower() not in ["desconhecido", "n/a", "none", "#n/a"] and setor.lower() in setores_ocupados:
+            return None
+
+        time.sleep(random.uniform(0.35, 0.85))
+
+        alerta_earnings = "OK"
+        try:
+            ticker_obj = yf.Ticker(ticker, session=session)
+            if not setor or setor.lower() in ["desconhecido", "n/a", "", "none", "#n/a"]:
+                setor = ticker_obj.info.get('sector') or obter_setor_yf(ticker)
+
+            calendario = ticker_obj.calendar
+            if isinstance(calendario, dict) and 'Earnings Date' in calendario and len(calendario['Earnings Date']) > 0:
+                proxima_data = calendario['Earnings Date'][0]
+                if hasattr(proxima_data, 'date'):
+                    proxima_data = proxima_data.date()
+                dias_restantes = (proxima_data - datetime.now(ZoneInfo("Europe/Lisbon")).date()).days
+                if 0 <= dias_restantes <= 5:
+                    alerta_earnings = f"PERIGO (em {dias_restantes} dias)"
+        except Exception:
+            if not setor or setor.lower() in ["desconhecido", "n/a", "", "none", "#n/a"]:
+                setor = obter_setor_yf(ticker)
+
+        if "PERIGO" in alerta_earnings:
+            return None
+        if setor and setor.lower() not in ["desconhecido", "n/a", "none", "#n/a"] and setor.lower() in setores_ocupados:
+            return None
+        if setor and any(termo in setor.lower() for termo in ["real estate", "reit", "mortgage"]):
+            return None
+
+        df = pd.DataFrame()
+        for _ in range(3):
+            try:
+                df = yf.download(ticker, period="1y", interval="1d", progress=False, timeout=15, session=session)
+                if not df.empty and len(df) >= 220:
+                    break
+            except Exception:
+                time.sleep(2)
+
+        if df.empty or len(df) < 220:
+            return None
+        if isinstance(df.columns, pd.MultiIndex):
+            df.columns = df.columns.droplevel(1)
+        df = df.dropna(subset=['Close', 'High', 'Low', 'Volume'])
+        if len(df) < 220:
+            return None
+
+        preco = float(df['Close'].iloc[-1])
+        if preco < 15.00:
+            return None
+
+        df['EMA_20'] = df['Close'].ewm(span=20, adjust=False).mean()
+        df['SMA_50'] = df['Close'].rolling(window=50).mean()
+        df['SMA_200'] = df['Close'].rolling(window=200).mean()
+        df['Vol_SMA_50'] = df['Volume'].rolling(window=50).mean()
+
+        df.ta.atr(length=14, mamode="rma", append=True)
+        col_atr = [c for c in df.columns if str(c).startswith('ATRr_') or str(c).startswith('ATR_')][0]
+
+        df = df.dropna(subset=['EMA_20', 'SMA_50', 'SMA_200', 'Vol_SMA_50', col_atr])
+        if len(df) < 25:
+            return None
+
+        ultimo = df.iloc[-1]
+        ema20 = float(ultimo['EMA_20'])
+        sma50 = float(ultimo['SMA_50'])
+        sma200 = float(ultimo['SMA_200'])
+        sma200_20d_atras = float(df['SMA_200'].iloc[-21])
+        vol_sma50 = float(ultimo['Vol_SMA_50'])
+        atr14 = float(ultimo[col_atr])
+
+        if vol_sma50 < 300000:
+            return None
+
+        # PILAR A: Alinhamento Stage 2
+        stage2_alinhado = (preco > ema20 > sma50 > sma200) and (sma200 > sma200_20d_atras)
+        if not stage2_alinhado:
+            return None
+
+        # PILAR B: Proximidade às Máximas de 52 Semanas (<= 5%)
+        max_52w = float(df['High'].rolling(252, min_periods=200).max().iloc[-1])
+        dist_52w_pct = ((max_52w - preco) / max_52w) * 100
+        if dist_52w_pct > 5.0:
+            return None
+
+        # PILAR C: Darvas Box / Base Longa de 20 sessões (amplitude <= 14%)
+        teto_box_20d = float(df['High'].iloc[-20:].max())
+        fundo_box_20d = float(df['Low'].iloc[-20:].min())
+        amplitude_box_pct = ((teto_box_20d - fundo_box_20d) / teto_box_20d) * 100
+
+        perto_do_teto = preco >= (teto_box_20d * 0.965)
+        if amplitude_box_pct > 14.0 or not perto_do_teto:
+            return None
+
+        # PILAR D: Seca de Volume na Consolidação (últimos 5 dias <= 1.15x média 50D)
+        vol_5d = float(df['Volume'].iloc[-5:].mean())
+        rvol_5d = vol_5d / vol_sma50 if vol_sma50 > 0 else 0.0
+        if rvol_5d > 1.15:
+            return None
+
+        # DIMENSIONAMENTO & ORDENS
+        preco_rt = obter_preco_tempo_real(ticker, preco)
+        entrada_gatilho = round(teto_box_20d * 1.001, 2)
+
+        if preco_rt > entrada_gatilho * 1.025 or preco_rt < preco * 0.985:
+            return None
+
+        fundo_10d = float(df['Low'].iloc[-10:].min())
+        stop_max_atr = entrada_gatilho - (atr14 * 2.0)
+        stop_loss = round(max(fundo_10d * 0.995, stop_max_atr), 2)
+
+        risco = entrada_gatilho - stop_loss
+        if risco <= 0 or (risco / entrada_gatilho) > 0.10:
+            return None
+
+        tp_mult = regime_macro["tp_mult"]
+        alvo_tp = round(entrada_gatilho + (risco * tp_mult), 2)
+
+        qtd_calc = round(vol_diaria_usd / risco, 2)
+        if qtd_calc <= 0:
+            return None
+
+        val_calc = entrada_gatilho * qtd_calc
+
+        return {
+            "ticker": ticker,
+            "nome_empresa": nome_empresa,
+            "setor": setor,
+            "preco_atual": preco_rt,
+            "gatilho": entrada_gatilho,
+            "stop_loss": stop_loss,
+            "alvo_tp": alvo_tp,
+            "tp_mult": tp_mult,
+            "qtd_acoes": qtd_calc,
+            "valor_investir": round(val_calc, 2),
+            "dist_52w": round(dist_52w_pct, 2),
+            "amplitude_box": round(amplitude_box_pct, 2),
+            "rvol_5d": round(rvol_5d, 2),
+            "rs_score": rs_score,
+        }
+    except Exception as e:
+        print(f"[ERRO] Falha ao processar ativo {ativo_info.get('ticker')} no M22: {e}")
+        return None
+
+
+# ===================================================================
+# 5. EXECUÇÃO PRINCIPAL E RELATÓRIO
+# ===================================================================
+def executar_motor():
+    data_hoje = datetime.now(ZoneInfo("Europe/Lisbon")).strftime("%d/%m/%Y %H:%M")
+    tp_mult_label = f"{regime_macro['tp_mult']:.1f}R"
+
+    bloco_texto = (
+        f"⚡ RELATÓRIO DETALHADO - MOTOR 22: STAGE 2 / 52W HIGH BREAKOUT ({data_hoje})\n"
+        f"==================================================================\n"
+        f"🌐 Filtro Macro: {regime_macro['msg']}\n"
+        f"💰 Risco Configurado por Trade: ${vol_diaria_usd:,.2f} USD (Base: ${risco_base_usd:,.2f} - Fator: {int(regime_macro['fator_risco']*100)}%)\n\n"
+    )
+
+    if bloco_posicoes_ativas:
+        bloco_texto += f"📌 GESTÃO DE POSIÇÕES ATIVAS (POSITION SWING):\n{bloco_posicoes_ativas}\n--------------------------------------------------\n\n"
+    else:
+        bloco_texto += "📌 GESTÃO DE POSIÇÕES ATIVAS: Nenhuma posição ativa detetada para este motor.\n--------------------------------------------------\n\n"
+
+    if not regime_macro["autorizado"]:
+        aviso_defensivo = f"🛡️ [MODO DEFENSIVO] Novas entradas Stage 2 bloqueadas hoje ({regime_macro['msg']}).\n"
+        print(aviso_defensivo)
+        bloco_texto += aviso_defensivo
+
+        with open(FICHEIRO_SAIDA, "w", encoding="utf-8") as f:
+            f.write(bloco_texto)
+
+        enviar_email(bloco_texto)
+
+        debug_telegram_ativado = str(configs_dict.get("TELEGRAM_NOTIFICATIONS_DEBUG", "false")).strip().lower() in ["true", "1", "sim", "yes"]
+        if debug_telegram_ativado or alerta_gestao_urgente:
+            enviar_alerta(f"22 🏔️ *MOTOR 22 (STAGE 2 BREAKOUT)*\n\n🛡️ *MODO DEFENSIVO ATIVO*\n{regime_macro['msg']}")
+        return
+
+    candidatos_stage2 = []
+    total_analisados = 0
+
+    if ativos_sheets:
+        for ativo_info in ativos_sheets:
+            if not ativo_info.get("ticker") or ativo_info.get("ticker") == "#N/A":
+                continue
+            total_analisados += 1
+            res = analisar_stage2_breakout(ativo_info)
+            if res:
+                candidatos_stage2.append(res)
+
+    candidatos_stage2 = sorted(candidatos_stage2, key=lambda k: (k['rs_score'], -k['dist_52w']), reverse=True)
+    alertas_stage2 = []
+    setores_novos_usados = set()
+    for item in candidatos_stage2:
+        s_key = item["setor"].lower()
+        if s_key not in setores_novos_usados:
+            alertas_stage2.append(item)
+            if s_key not in ["desconhecido", "n/a", ""]:
+                setores_novos_usados.add(s_key)
+
+    if alertas_stage2:
+        bloco_texto += f"🏔️ NOVOS ALVOS STAGE 2 / DARVAS BOX BREAKOUT ({len(alertas_stage2)}):\n\n"
+        for a in alertas_stage2[:6]:
+            bloco_texto += (
+                f"🔹 [{a['ticker']}] - {a['nome_empresa']} ({a['setor']})\n"
+                f"    - 📊 Contexto Stage 2: Dist. Máx 52W: -{a['dist_52w']}% - Base 20D: {a['amplitude_box']}% - RVOL 5D: {a['rvol_5d']}x\n"
+                f"    - ⚙️ Tática: Position Swing (2-6 sem) - Alvo {tp_mult_label} [{regime_macro['modo']}] - BE +1.5R - Trailing SMA20/SMA50 (Sem Time-Stop)\n"
+                f"    - 📋 Tipo de Ordem: BUY STOP (Gatilho na quebra do teto da Darvas Box: ${a['gatilho']})\n"
+                f"    - 🔢 Risco/Retorno ({tp_mult_label}): Stop Loss: ${a['stop_loss']} - Alvo ({tp_mult_label}): ${a['alvo_tp']}\n"
+                f"    - 💰 Dimensionamento: Qtd: {a['qtd_acoes']} - Investimento: ~${a['valor_investir']} USD\n"
+                f"    - 📈 Métricas de Força: RS Score: {a['rs_score']}\n"
+                f"--------------------------------------------------\n"
+            )
+        bloco_texto += "\n🔄 LEMBRETE OPERACIONAL: Assim que uma ordem Buy Stop for executada na corretora, altera o estado no Google Sheets para 'ATIVA_M22' para iniciar o rastreio longo pela SMA20/SMA50 sem Time-Stop.\n"
+    else:
+        bloco_texto += "✅ Nenhum ativo em base longa Stage 2 junto às máximas de 52 semanas hoje.\n"
+
+    enviar_email(bloco_texto)
+
+    with open(FICHEIRO_SAIDA, "w", encoding="utf-8") as f:
+        f.write(bloco_texto)
+
+    debug_telegram_ativado = str(configs_dict.get("TELEGRAM_NOTIFICATIONS_DEBUG", "false")).strip().lower() in ["true", "1", "sim", "yes"]
+    if debug_telegram_ativado or len(alertas_stage2) > 0 or alerta_gestao_urgente:
+        enviar_alerta(
+            f"22 🏔️ *MOTOR 22 (STAGE 2 / 52W)*\n\n"
+            f"🔍 Execução Concluída ({regime_macro['modo']} - Alvo {tp_mult_label}).\n"
+            f"📊 Analisados: *{total_analisados}* - Novos Sinais: *{len(alertas_stage2[:6])}* - Em Gestão: *{qtd_posicoes_auditadas}*\n"
+            f"💰 Risco/Trade: *${vol_diaria_usd:.2f}*"
+        )
+
+
+if __name__ == "__main__":
+    executar_motor()
