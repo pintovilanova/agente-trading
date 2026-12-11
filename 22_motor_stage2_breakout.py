@@ -204,7 +204,7 @@ def verificar_regime_mercado():
                 "rs_min": 85.0,
                 "fator_risco": 0.50,
                 "msg": (
-                    f"SPY em consolidação/cautela (${close_hoje:.2f} | EMA20: ${ema20:.2f} \vert{} SMA200:${sma200:.2f}{tag_vix}) — "
+                    f"SPY em consolidação/cautela (${close_hoje:.2f} | EMA20: ${ema20:.2f} | SMA200: ${sma200:.2f}{tag_vix}) — "
                     f"Stage 2 Seletivo: apenas líderes RS >= 85 | TP 2.5R | Lote 50%."
                 )
             }
