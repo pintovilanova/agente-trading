@@ -38,7 +38,7 @@ jobs:
         run: python 00_motor_regime_mercado.py
 
       # ==========================================================
-      # 2. EXTRATORES (Com tolerância a falhas)
+      # 2. EXTRATORES E MOTORES (Com tolerância a falhas)
       # ==========================================================
       - name: 📥 01 - Executar Extrator US
         continue-on-error: true
@@ -173,7 +173,7 @@ jobs:
         run: python 17_motor_rsi_drop_rebound.py
 
       # ==========================================================
-      # AUDITORIA HIT AND RUN & POSITION SWING
+      # 3. AUDITORIA HIT AND RUN & POSITION SWING
       # ==========================================================
       - name: 🚀 18 - Executar Motor Momentum Burst (Explosão de Volume)
         continue-on-error: true
@@ -224,6 +224,10 @@ jobs:
           TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python 22_motor_stage2_breakout.py
+
+      # ==========================================================
+      # 4. ESCUDO DE CORRELAÇÃO (Cruza TODOS os sinais com a carteira)
+      # ==========================================================
       - name: 🛡️ 12 - Executar Escudo de Correlação de Risco
         continue-on-error: true
         env:
@@ -233,8 +237,9 @@ jobs:
           TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python 12_motor_correlacao_risco.py
+
       # ==========================================================
-      # 4. AUDITORIA FINAL IA (Corre e envia o que foi recolhido)
+      # 5. AUDITORIA FINAL IA (Corre e envia o que foi recolhido)
       # ==========================================================
       - name: 🤖 09 - Executar Agente IA Orquestrador
         env:
