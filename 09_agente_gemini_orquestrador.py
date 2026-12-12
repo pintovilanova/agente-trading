@@ -47,10 +47,11 @@ if not GEMINI_API_KEY:
     print("[ERRO] GEMINI_API_KEY não encontrada nas variáveis de ambiente.")
     sys.exit(1)
 
+
 # Função para buscar configurações do Google Sheets
 def buscar_configs_sheets():
     print("A carregar configurações do Google Sheets...")
-    if not WEBHOOK_URL: 
+    if not WEBHOOK_URL:
         return {}
     try:
         url_alvo = WEBHOOK_URL if "?" in WEBHOOK_URL else f"{WEBHOOK_URL}?aba=Analise Compra"
@@ -63,14 +64,16 @@ def buscar_configs_sheets():
         print(f"[AVISO] Não foi possível carregar configs do Sheets: {e}")
     return {}
 
+
 configs_dict = buscar_configs_sheets()
+
 
 # Função Auxiliar de Envio de Email (SMTP)
 def enviar_email(assunto, corpo_texto):
     if not EMAIL_USER or not EMAIL_PASS:
         print("[AVISO] EMAIL_USER ou EMAIL_PASS não definidos. Email não enviado.")
         return False
-        
+
     max_tentativas = 3
     for tentativa in range(max_tentativas):
         try:
@@ -79,13 +82,13 @@ def enviar_email(assunto, corpo_texto):
             msg['To'] = EMAIL_USER
             msg['Subject'] = assunto
             msg.attach(MIMEText(corpo_texto, 'plain', 'utf-8'))
-            
+
             server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=15)
             server.starttls()
             server.login(EMAIL_USER, EMAIL_PASS)
             server.sendmail(EMAIL_USER, EMAIL_USER, msg.as_string())
             server.quit()
-            
+
             print(f"[SUCESSO] Email '{assunto}' enviado com sucesso na tentativa {tentativa + 1}!")
             return True
         except Exception as e:
@@ -93,6 +96,7 @@ def enviar_email(assunto, corpo_texto):
             if tentativa < max_tentativas - 1:
                 time.sleep(5)
     return False
+
 
 # Função Auxiliar para Ler o Último Email de Backup no Gmail (IMAP)
 def obter_conteudo_ultimo_email_backup():
@@ -139,7 +143,7 @@ def obter_conteudo_ultimo_email_backup():
                     payload = msg.get_payload(decode=True)
                     if payload:
                         body = payload.decode('utf-8', errors='ignore')
-                
+
                 mail.logout()
                 return body.strip()
 
@@ -148,30 +152,32 @@ def obter_conteudo_ultimo_email_backup():
         print(f"[ERRO IMAP] Falha ao ler e-mail de backup: {e}")
     return None
 
+
 # ===================================================================
 # 2. DEFINIR FICHEIROS ALVO DOS MOTORES (NOMES ALINHADOS)
 # ===================================================================
 ficheiros_alvo = [
-    "comboio_macro_temp.txt",        # Disjuntor Macro Global (Intermarket SPY/VIX/HYG)
-    "comboio_vix_temp.txt",          # Motor 16 (Volatility Regime & VIX)
-    "comboio_temp.txt",              # Extrator US
-    "comboio_europa_temp.txt",       # Extrator Europa (corrigido)
-    "comboio_vcp_temp.txt",          # Motor 07 (VCP Breakout)
-    "comboio_reversao_temp.txt",     # Motor 03 (Pânico)
-    "comboio_earnings_temp.txt",     # Motor 04 (PEAD)
-    "comboio_connors_temp.txt",      # Motor 05 (REVERSAO)
-    "comboio_carver_temp.txt",       # Motor 06 (Fast Trend Carver)
-    "comboio_holygrail_temp.txt",    # Motor 10 (Holy Grail Pullbacks)
-    "comboio_rotacao_temp.txt",      # Motor 11 (Rotação Setorial)    
-    "comboio_correlacao_temp.txt",   # Motor 12 (Correlação de Risco)
-    "comboio_exaustao_temp.txt",     # Motor 13 (Exaustão Climática)
-    "comboio_sazonalidade_temp.txt", # Motor 14 (Sazonalidade)
-    "comboio_harvest_temp.txt",      # Motor 15 (Profit Harvest & Rebalancing)
-    "comboio_rsi_rebound_temp.txt",  # Motor 17 (2-Day RSI Drop & Rebound)
-    "comboio_momentumburst_temp.txt",# Motor 18 (Momentum Burst & Volume Surge)
-    "comboio_squeeze_temp.txt",      # Motor 19 (Volatility Squeeze Breakout)
-    "comboio_pullback_temp.txt",     # Motor 20 (Pullback à EMA 20)
-    "comboio_confluencia_temp.txt"   # Motor 21 (Confluência Suprema)
+    "comboio_macro_temp.txt",         # Disjuntor Macro Global (Intermarket SPY/VIX/HYG)
+    "comboio_vix_temp.txt",           # Motor 16 (Volatility Regime & VIX)
+    "comboio_temp.txt",               # Extrator US
+    "comboio_europa_temp.txt",        # Extrator Europa
+    "comboio_vcp_temp.txt",           # Motor 07 (VCP Breakout)
+    "comboio_reversao_temp.txt",      # Motor 03 (Pânico)
+    "comboio_earnings_temp.txt",      # Motor 04 (PEAD)
+    "comboio_connors_temp.txt",       # Motor 05 (REVERSAO)
+    "comboio_carver_temp.txt",        # Motor 06 (Fast Trend Carver)
+    "comboio_holygrail_temp.txt",     # Motor 10 (Holy Grail Pullbacks)
+    "comboio_rotacao_temp.txt",       # Motor 11 (Rotação Setorial)
+    "comboio_correlacao_temp.txt",    # Motor 12 (Correlação de Risco)
+    "comboio_exaustao_temp.txt",      # Motor 13 (Exaustão Climática)
+    "comboio_sazonalidade_temp.txt",  # Motor 14 (Sazonalidade)
+    "comboio_harvest_temp.txt",       # Motor 15 (Profit Harvest & Rebalancing)
+    "comboio_rsi_rebound_temp.txt",   # Motor 17 (2-Day RSI Drop & Rebound)
+    "comboio_momentumburst_temp.txt", # Motor 18 (Momentum Burst & Volume Surge)
+    "comboio_squeeze_temp.txt",       # Motor 19 (Volatility Squeeze Breakout)
+    "comboio_pullback_temp.txt",      # Motor 20 (Pullback à EMA 20)
+    "comboio_confluencia_temp.txt",   # Motor 21 (Confluência Suprema)
+    "comboio_stage2_temp.txt"         # Motor 22 (Stage 2 / 52W High Breakout)
 ]
 
 conteudo_bruto_total = ""
@@ -184,7 +190,7 @@ ficheiros_existentes = [f for f in ficheiros_alvo if os.path.exists(f)]
 if not ficheiros_existentes:
     print("\n[AVISO] Nenhum ficheiro 'comboio' encontrado no disco da máquina virtual.")
     print("A tentar recuperar os dados do último e-mail de backup via IMAP...")
-    
+
     conteudo_backup = obter_conteudo_ultimo_email_backup()
     if conteudo_backup:
         print("[SUCESSO] Dados brutos recuperados do e-mail de backup com sucesso!")
@@ -195,14 +201,14 @@ if not ficheiros_existentes:
         sys.exit(1)
 else:
     for ficheiro in ficheiros_alvo:
-        conteudo_bruto_total += f"\n\n==================================\n"
+        conteudo_bruto_total += "\n\n==================================\n"
         conteudo_bruto_total += f"📁 FONTE: {ficheiro}\n"
-        conteudo_bruto_total += f"==================================\n"
+        conteudo_bruto_total += "==================================\n"
 
         if os.path.exists(ficheiro):
             with open(ficheiro, "r", encoding="utf-8") as f:
                 dados = f.read().strip()
-            
+
             # Preserva sempre o conteúdo integral se tiver macro, posições ativas, sinais ou relatórios detalhados
             if dados and (
                 "DISJUNTOR MACRO" in dados or
@@ -244,6 +250,8 @@ else:
                 conteudo_bruto_total += "✅ Nenhum sinal de Pullback à EMA 20 detetado hoje. (Modo Silêncio ativo).\n"
             elif ficheiro == "comboio_confluencia_temp.txt":
                 conteudo_bruto_total += "✅ Nenhum sinal Sniper de Confluência Suprema detetado hoje (ou bloqueio de mercado ativo). (Modo Silêncio ativo).\n"
+            elif ficheiro == "comboio_stage2_temp.txt":
+                conteudo_bruto_total += "✅ Nenhum ativo em base longa Stage 2 / Darvas Box junto às máximas de 52 semanas hoje. (Modo Silêncio ativo).\n"
             else:
                 conteudo_bruto_total += "[ERRO: FICHEIRO NÃO ENCONTRADO - MOTOR PODE TER FALHADO]\n"
 
@@ -270,31 +278,31 @@ A tua missão é ler integralmente este conteúdo, processar **TODOS** os ativos
 🚨 REGRAS ESTRITAS DE ESTRUTURA, INTEGRIDADE E FECHO 🚨
 
 1. DISJUNTOR MACRO & REGIME DE VOLATILIDADE VIX (MOTOR 16):
-  - Inicia o relatório com o diagnóstico do **Disjuntor Macro Global** (`comboio_macro_temp.txt`) e do **Regime de Volatilidade VIX (Motor 16)**.
-  - Se o Disjuntor Macro estiver em **VERMELHO (BLOQUEADO)** ou o Motor 16 indicar **Lote Máximo Breakouts: 0%**, NENHUMA nova ordem de Breakout (Extratores US/Europa, VCP, PEAD, Carver, Holy Grail, Momentum Burst, Squeeze, Pullback, Confluência) pode ser aprovada.
-  - **Exceção Tática de Mean Reversion (Motores 03, 05 e 17):** Estratégias de reversão à média de curto prazo (**Motor 03 Pânico**, **Motor 05 Connors-Chan** e **Motor 17 RSI Drop**) PODEM ser aprovadas com lote defensivo reduzido (ex.: `Fator: 35%` ou `50%`) sempre que o próprio motor tenha emitido um gatilho confirmado (`BUY LIMIT` / `BUY STOP`), exceto se houver Crash diário (`<= -2.0%`) ou VIX `> 32.0`.
-  - **Atenção para não duplicar reduções de lote:** Se um motor já calculou a quantidade com o lote reduzido (ex.: `Lote: 35%`, `Lote: 50%` ou `Fator: 35%`), mantém exatamente essa quantidade e risco sem os cortar uma segunda vez. Caso o motor tenha calculado a 100%, aplica o limite máximo do Motor 16.
-2. PRIORIDADE ABSOLUTA - MOTOR 21 (CONFLUÊNCIA SUPREMA):
-  - Se o Motor 21 reportar "SINAIS DE ALTA PROBABILIDADE (SNIPER)", DEVES OBRIGATORIAMENTE criar um destaque gigante logo no topo (após o VIX) intitulado "🚨🚨 ALERTA SNIPER: CONFLUÊNCIA SUPREMA DETETADA 🚨🚨".
-  - O Motor 21 é o modelo quantitativo absoluto com Risco/Retorno 2.5:1 / 3:1. Dá-lhe a máxima importância.
+   - Inicia o relatório com o diagnóstico do **Disjuntor Macro Global** (`comboio_macro_temp.txt`) e do **Regime de Volatilidade VIX (Motor 16)**.
+   - Se o Disjuntor Macro estiver em **VERMELHO (BLOQUEADO)** ou o Motor 16 indicar **Lote Máximo Breakouts: 0%**, NENHUMA nova ordem de Breakout (Extratores US/Europa, VCP, PEAD, Carver, Holy Grail, Momentum Burst, Squeeze, Pullback, Confluência, Stage 2) pode ser aprovada.
+   - **Exceção Tática de Mean Reversion (Motores 03, 05 e 17):** Estratégias de reversão à média de curto prazo (**Motor 03 Pânico**, **Motor 05 Connors-Chan** e **Motor 17 RSI Drop**) PODEM ser aprovadas com lote defensivo reduzido (ex.: `Fator: 35%` ou `50%`) sempre que o próprio motor tenha emitido um gatilho confirmado (`BUY LIMIT` / `BUY STOP`), exceto se houver Crash diário (`<= -2.0%`) ou VIX `> 32.0`.
+   - **Atenção para não duplicar reduções de lote:** Se um motor já calculou a quantidade com o lote reduzido (ex.: `Lote: 35%`, `Lote: 50%` ou `Fator: 35%`), mantém exatamente essa quantidade e risco sem os cortar uma segunda vez. Caso o motor tenha calculado a 100%, aplica o limite máximo do Motor 16.
+2. PRIORIDADE ABSOLUTA - MOTOR 21 (CONFLUÊNCIA SUPREMA) & MOTOR 22 (STAGE 2 / 52W HIGH):
+   - Se o Motor 21 reportar "SINAIS DE ALTA PROBABILIDADE (SNIPER)", DEVES OBRIGATORIAMENTE criar um destaque gigante logo no topo (após o VIX) intitulado "🚨🚨 ALERTA SNIPER: CONFLUÊNCIA SUPREMA DETETADA 🚨🚨".
+   - O **Motor 22 (`comboio_stage2_temp.txt`)** opera em horizonte de **Position Swing (2 a 6 semanas)** na quebra de bases longas (*Darvas Box*) junto às máximas de 52 semanas. As posições ativas com estado **`ATIVA_M22`** **NÃO TÊM TIME-STOP DE 96 HORAS**: nunca recomendes fechar uma posição `ATIVA_M22` por decurso de 4 dias; respeita exclusivamente o Stop Loss inicial, o Break-Even/EMA20 aos `+1.5R` e o Trailing Stop pela SMA50 aos `+3.0R`.
 3. ⚠️ DIRETIVA ANTI-OMISSÃO ESTRITA (POSIÇÕES ATIVAS & SINAIS):
-  - É ESTRITAMENTE PROIBIDO resumir, omitir, truncar ou ignorar qualquer posição ativa em carteira (`GESTÃO DE POSIÇÕES ATIVAS`, `ATIVA_M17`, `ATIVA_M18`, `ATIVA_M19`, `ATIVA_M20`, `ATIVA_M21`) ou qualquer novo sinal presente nos relatórios dos motores.
-  - **DEVES LISTAR INTEGRALMENTE TODAS AS POSIÇÕES ATIVAS AUDITADAS (ex.: M17, M18, M19, M20, M21) NA SECÇÃO DO RESPETIVO MOTOR E INCLUÍ-LAS NA TABELA FINAL.**
+   - É ESTRITAMENTE PROIBIDO resumir, omitir, truncar ou ignorar qualquer posição ativa em carteira (`GESTÃO DE POSIÇÕES ATIVAS`, `ATIVA_M17`, `ATIVA_M18`, `ATIVA_M19`, `ATIVA_M20`, `ATIVA_M21`, `ATIVA_M22`) ou qualquer novo sinal presente nos relatórios dos motores.
+   - **DEVES LISTAR INTEGRALMENTE TODAS AS POSIÇÕES ATIVAS AUDITADAS (ex.: M17, M18, M19, M20, M21, M22) NA SECÇÃO DO RESPETIVO MOTOR E INCLUÍ-LAS NA TABELA FINAL.**
 4. ZERO CRIATIVIDADE DE DADOS: Não inventes preços, tickers, stops ou tamanhos de posição. Utiliza unicamente e na íntegra os dados fornecidos.
 5. VETO DE SOBREPOSIÇÃO E CORRELAÇÃO (MOTOR 12):
-  - Posições ativas na carteira (com 'PosicaoAtiva: SIM' ou detidas) NÃO PODEM ter novas ordens de compra sugeridas.
-  - Na secção do Motor 12 (Correlação de Risco), verifica e menciona **TODOS** os novos sinais aprovados hoje (incluindo os dos Motores 03, 05 e 17) cruzados com as posições ativas e entre si. Respeita eventuais vetos de correlação >= 80% reportados pelo Motor 12.
+   - Posições ativas na carteira (com 'PosicaoAtiva: SIM' ou detidas) NÃO PODEM ter novas ordens de compra sugeridas.
+   - Na secção do Motor 12 (Correlação de Risco), verifica e menciona **TODOS** os novos sinais aprovados hoje (incluindo os dos Motores 03, 05, 17, 21 e 22) cruzados com as posições ativas e entre si. Respeita eventuais vetos de correlação >= 80% reportados pelo Motor 12.
 6. TABELA FINAL OBRIGATÓRIA (SÍNTESE DE ORDENS):
    É ESTRITAMENTE OBRIGATÓRIO terminar o relatório com uma secção final intitulada "## 12. SÍNTESE DE ORDENS PARA APROVAÇÃO DO GESTOR DE CONTA" contendo uma tabela Markdown formatada exatamente com esta estrutura:
 
    | Ticker | Estratégia | Tipo de Ordem | Preço Entrada | Stop Loss | Take Profit | Qtd | Alocação Est. | Notas Táticas |
    | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 
-- Inclui TODAS as ordens de colheita parcial de lucro a 2R (Profit Harvest) geradas pelo Motor 15 no topo da tabela.
-- Inclui TODAS as ações ativas em carteira auditadas pelos Motores (M17, M18, M19, M20, M21) com a respetiva recomendação (MANTER, SUBIR STOP P/ BE, FECHAR POR ALVO, FECHAR POR TIME-STOP ou STOP LOSS).
-- Inclui TODAS as novas ordens aprovadas (US, Europa, Motor 03 Pânico, Motor 05 Connors-Chan, Motor 17 RSI Drop, Motor 18, Motor 19 e Motor 20) respeitando os limites do Disjuntor Macro e do Motor 16.
-- Inclui os sinais do Motor 21 com nota explícita de "SNIPER" nas Notas Táticas.
-- Respeita rigorosamente a moeda de cada ativo (USD, EUR, GBP, CHF, etc.).
+   - Inclui TODAS as ordens de colheita parcial de lucro a 2R (Profit Harvest) geradas pelo Motor 15 no topo da tabela.
+   - Inclui TODAS as ações ativas em carteira auditadas pelos Motores (M17, M18, M19, M20, M21 e M22) com a respetiva recomendação (MANTER, MANTER POSITION SWING, SUBIR TRAILING STOP, SUBIR STOP P/ BE, FECHAR POR ALVO, FECHAR POR TIME-STOP ou STOP LOSS).
+   - Inclui TODAS as novas ordens aprovadas (US, Europa, Motor 03 Pânico, Motor 05 Connors-Chan, Motor 17 RSI Drop, Motor 18, Motor 19, Motor 20 e Motor 22 Stage 2) respeitando os limites do Disjuntor Macro e do Motor 16.
+   - Inclui os sinais do Motor 21 com nota explícita de "SNIPER" e os do Motor 22 com nota explícita de "STAGE 2 (2-6 SEM)" nas Notas Táticas.
+   - Respeita rigorosamente a moeda de cada ativo (USD, EUR, GBP, CHF, etc.).
 
 DADOS RECOLHIDOS HOJE NOS FICHEIROS:
 {conteudo_bruto_total}
@@ -303,14 +311,14 @@ DADOS RECOLHIDOS HOJE NOS FICHEIROS:
 print("\nA enviar dados consolidados para o Gemini Auditar...")
 
 relatorio_final = None
-modelos_para_testar = ['gemini-3.6-flash','gemini-3.8-flash', 'gemini-3.1-pro-preview','gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash']
+modelos_para_testar = ['gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash']
 
 for mod in modelos_para_testar:
     if relatorio_final:
         break
-        
+
     print(f"\nA testar modelo Gemini: {mod}...")
-    
+
     for tentativa in range(1, 4):
         try:
             if USE_NEW_GENAI:
@@ -325,7 +333,7 @@ for mod in modelos_para_testar:
                 modelo_ia = genai.GenerativeModel(mod)
                 resposta = modelo_ia.generate_content(prompt_orquestrador)
                 relatorio_final = resposta.text
-                
+
             print(f"[SUCESSO] Relatório mestre gerado pela IA com o modelo {mod}!")
             break
         except Exception as e:
