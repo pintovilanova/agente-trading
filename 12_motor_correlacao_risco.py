@@ -62,9 +62,11 @@ SMTP_PORT = 587
 # Limiar de correlação considerado perigoso (80%)
 LIMIAR_CORRELACAO = 0.80
 
+
 def gravar_ficheiro_correlacao(conteudo):
     with open("comboio_correlacao_temp.txt", "w", encoding="utf-8") as f:
         f.write(conteudo)
+
 
 def enviar_email(assunto, corpo_texto):
     if not EMAIL_USER or not EMAIL_PASS:
@@ -76,7 +78,7 @@ def enviar_email(assunto, corpo_texto):
             msg['To'] = EMAIL_USER
             msg['Subject'] = assunto
             msg.attach(MIMEText(corpo_texto, 'plain', 'utf-8'))
-            
+
             server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=15)
             server.starttls()
             server.login(EMAIL_USER, EMAIL_PASS)
@@ -89,6 +91,7 @@ def enviar_email(assunto, corpo_texto):
             if tentativa < 2:
                 time.sleep(5)
     return False
+
 
 def buscar_posicoes_e_configs():
     """Obtém as posições ativas em carteira e configs a partir do Google Sheets."""
@@ -114,6 +117,7 @@ def buscar_posicoes_e_configs():
         print(f"[AVISO] Falha ao ler posicoesAtivas do Sheets: {e}")
     return ativos_carteira, configs_dict
 
+
 def get_yf_history_safe(tickers_list, period="6mo"):
     """Descarrega dados históricos com resiliência contra rate-limits e sem dropna global destrutivo."""
     series_fechos = {}
@@ -135,6 +139,7 @@ def get_yf_history_safe(tickers_list, period="6mo"):
         return pd.DataFrame()
     return pd.DataFrame(series_fechos)
 
+
 def extrair_tickers_dos_comboios():
     """
     Lê todos os ficheiros temporários comboio_*_temp.txt para descobrir os sinais novos de hoje,
@@ -152,7 +157,7 @@ def extrair_tickers_dos_comboios():
     padrao_novo = re.compile(r"^\s*(?:🔹|💎|🚀|⚡|🎯|📌)?\s*\[([A-Z]{1,6}(?:-[A-Z]{1,2})?)\]\s*-")
 
     for arq in arquivos:
-        if any(ign in arq for ign in ("rotacao", "macro", "correlacao", "sazonalidade", "exaustao")):
+        if any(ign in arq for ign in ("rotacao", "macro", "correlacao", "sazonalidade", "exaustao", "harvest")):
             continue
 
         nome_fonte = arq.replace("comboio_", "").replace("_temp.txt", "").upper()
@@ -164,7 +169,13 @@ def extrair_tickers_dos_comboios():
                     if "GESTÃO DE POSIÇÕES ATIVAS" in linha_strip.upper():
                         em_gestao_ativas = True
                         continue
-                    if em_gestao_ativas and ("NOVOS SINAIS" in linha_strip.upper() or "SINAIS DE ALTA PROBABILIDADE" in linha_strip.upper() or "MODO DEFENSIVO" in linha_strip.upper()):
+                    if em_gestao_ativas and (
+                        "NOVOS SINAIS" in linha_strip.upper()
+                        or "NOVOS ALVOS" in linha_strip.upper()
+                        or "SINAIS DE ALTA PROBABILIDADE" in linha_strip.upper()
+                        or "SINAIS DE ENTRADA" in linha_strip.upper()
+                        or "MODO DEFENSIVO" in linha_strip.upper()
+                    ):
                         em_gestao_ativas = False
                         continue
                     if em_gestao_ativas:
@@ -192,6 +203,7 @@ def extrair_tickers_dos_comboios():
 
     return origem_sinais
 
+
 # ===================================================================
 # 2. MOTOR MATEMÁTICO: MATRIZ DE CORRELAÇÃO DE PEARSON
 # ===================================================================
@@ -209,7 +221,7 @@ if len(tickers_novos) == 0 or len(todos_tickers) < 2:
     relatorio += "=" * 65 + "\n"
     relatorio += f"📊 Sinais novos hoje: {len(tickers_novos)} | Posições ativas em carteira: {len(tickers_carteira)}\n"
     relatorio += "✅ Nenhum risco de clusterização detetado. Menos de 2 ativos elegíveis para cruzamento hoje.\n"
-    
+
     gravar_ficheiro_correlacao(relatorio)
     print(relatorio)
     sys.exit(0)
