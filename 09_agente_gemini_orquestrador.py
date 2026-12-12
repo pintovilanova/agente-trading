@@ -298,6 +298,7 @@ A tua missão é ler integralmente este conteúdo, processar **TODOS** os ativos
    | Ticker | Estratégia | Tipo de Ordem | Preço Entrada | Stop Loss | Take Profit | Qtd | Alocação Est. | Notas Táticas |
    | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 
+   - Dentro das células da tabela (especialmente na coluna Notas Táticas), NUNCA uses barras verticais (`|`); usa apenas hífen (`-`) ou ponto e vírgula (`;`) para separar informações e não partir a estrutura Markdown.
    - Inclui TODAS as ordens de colheita parcial de lucro a 2R (Profit Harvest) geradas pelo Motor 15 no topo da tabela.
    - Inclui TODAS as ações ativas em carteira auditadas pelos Motores (M17, M18, M19, M20, M21 e M22) com a respetiva recomendação (MANTER, MANTER POSITION SWING, SUBIR TRAILING STOP, SUBIR STOP P/ BE, FECHAR POR ALVO, FECHAR POR TIME-STOP ou STOP LOSS).
    - Inclui TODAS as novas ordens aprovadas (US, Europa, Motor 03 Pânico, Motor 05 Connors-Chan, Motor 17 RSI Drop, Motor 18, Motor 19, Motor 20 e Motor 22 Stage 2) respeitando os limites do Disjuntor Macro e do Motor 16.
