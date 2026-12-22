@@ -177,7 +177,8 @@ ficheiros_alvo = [
     "comboio_squeeze_temp.txt",       # Motor 19 (Volatility Squeeze Breakout)
     "comboio_pullback_temp.txt",      # Motor 20 (Pullback à EMA 20)
     "comboio_confluencia_temp.txt",   # Motor 21 (Confluência Suprema)
-    "comboio_stage2_temp.txt"         # Motor 22 (Stage 2 / 52W High Breakout)
+    "comboio_stage2_temp.txt",         # Motor 22 (Stage 2 / 52W High Breakout)
+    "comboio_bollinger_temp.txt"         # Motor 23 (comboio_bollinger_temp)
 ]
 
 conteudo_bruto_total = ""
@@ -286,7 +287,7 @@ A tua missão é ler integralmente este conteúdo, processar **TODOS** os ativos
    - Se o Motor 21 reportar "SINAIS DE ALTA PROBABILIDADE (SNIPER)", DEVES OBRIGATORIAMENTE criar um destaque gigante logo no topo (após o VIX) intitulado "🚨🚨 ALERTA SNIPER: CONFLUÊNCIA SUPREMA DETETADA 🚨🚨".
    - O **Motor 22 (`comboio_stage2_temp.txt`)** opera em horizonte de **Position Swing (2 a 6 semanas)** na quebra de bases longas (*Darvas Box*) junto às máximas de 52 semanas. As posições ativas com estado **`ATIVA_M22`** **NÃO TÊM TIME-STOP DE 96 HORAS**: nunca recomendes fechar uma posição `ATIVA_M22` por decurso de 4 dias; respeita exclusivamente o Stop Loss inicial, o Break-Even/EMA20 aos `+1.5R` e o Trailing Stop pela SMA50 aos `+3.0R`.
 3. ⚠️ DIRETIVA ANTI-OMISSÃO ESTRITA (POSIÇÕES ATIVAS & SINAIS):
-   - É ESTRITAMENTE PROIBIDO resumir, omitir, truncar ou ignorar qualquer posição ativa em carteira (`GESTÃO DE POSIÇÕES ATIVAS`, `ATIVA_M17`, `ATIVA_M18`, `ATIVA_M19`, `ATIVA_M20`, `ATIVA_M21`, `ATIVA_M22`) ou qualquer novo sinal presente nos relatórios dos motores.
+   - É ESTRITAMENTE PROIBIDO resumir, omitir, truncar ou ignorar qualquer posição ativa em carteira (`GESTÃO DE POSIÇÕES ATIVAS`, `ATIVA_M17`, `ATIVA_M18`, `ATIVA_M19`, `ATIVA_M20`, `ATIVA_M21`, `ATIVA_M22`, `ATIVA_M23`) ou qualquer novo sinal presente nos relatórios dos motores.
    - **DEVES LISTAR INTEGRALMENTE TODAS AS POSIÇÕES ATIVAS AUDITADAS (ex.: M17, M18, M19, M20, M21, M22) NA SECÇÃO DO RESPETIVO MOTOR E INCLUÍ-LAS NA TABELA FINAL.**
 4. ZERO CRIATIVIDADE DE DADOS: Não inventes preços, tickers, stops ou tamanhos de posição. Utiliza unicamente e na íntegra os dados fornecidos.
 5. VETO DE SOBREPOSIÇÃO E CORRELAÇÃO (MOTOR 12):
