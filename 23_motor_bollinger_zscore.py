@@ -310,10 +310,19 @@ def main():
     gravar_relatorio(relatorio)
     print(relatorio)
 
+    debug_tg = str(configs.get("TELEGRAM_NOTIFICATIONS_DEBUG", "false")).strip().lower() in ["true", "1", "sim", "yes"]
+
     if sinais:
         msg_tg = (
             f"23 📊 *MOTOR BOLLINGER + Z-SCORE*\n\n"
             f"🔍 {len(sinais)} sinal(is) de reversão detetado(s): {', '.join(s['ticker'] for s in sinais[:6])}\n"
+            f"Regime: {modo_macro}"
+        )
+        enviar_alerta(msg_tg)
+    elif debug_tg:
+        msg_tg = (
+            f"23 📊 *MOTOR BOLLINGER + Z-SCORE*\n\n"
+            f"✅ 0 sinais de reversão hoje (Modo Silêncio).\n"
             f"Regime: {modo_macro}"
         )
         enviar_alerta(msg_tg)
