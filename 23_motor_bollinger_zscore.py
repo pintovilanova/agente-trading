@@ -12,10 +12,13 @@ import os
 import sys
 import time
 import random
+import smtplib
 import requests
 import numpy as np
 import pandas as pd
 import yfinance as yf
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import warnings
@@ -30,6 +33,17 @@ session.headers.update({
 })
 
 WEBHOOK_URL = os.environ.get("WEBHOOK_URL")
+EMAIL_USER = os.environ.get("EMAIL_USER")
+EMAIL_PASS = os.environ.get("EMAIL_PASS")
+
+if EMAIL_USER:
+    EMAIL_USER = EMAIL_USER.strip()
+if EMAIL_PASS:
+    EMAIL_PASS = EMAIL_PASS.strip()
+
+SMTP_SERVER = "smtp.gmail.com"
+SMTP_PORT = 587
+
 RISCO_BASE_USD = 15.50
 FICHEIRO_SAIDA = "comboio_bollinger_temp.txt"
 
@@ -45,6 +59,36 @@ WATCHLIST_PADRAO = [
 def gravar_relatorio(conteudo):
     with open(FICHEIRO_SAIDA, "w", encoding="utf-8") as f:
         f.write(conteudo)
+
+
+def enviar_email(assunto, corpo_texto):
+    """Envia o relatório por email via Gmail SMTP."""
+    if not EMAIL_USER or not EMAIL_PASS:
+        print("[AVISO] EMAIL_USER ou EMAIL_PASS não definidos. Email não enviado.")
+        return False
+
+    max_tentativas = 3
+    for tentativa in range(max_tentativas):
+        try:
+            msg = MIMEMultipart()
+            msg["From"] = EMAIL_USER
+            msg["To"] = EMAIL_USER
+            msg["Subject"] = assunto
+            msg.attach(MIMEText(corpo_texto, "plain", "utf-8"))
+
+            server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=15)
+            server.starttls()
+            server.login(EMAIL_USER, EMAIL_PASS)
+            server.sendmail(EMAIL_USER, EMAIL_USER, msg.as_string())
+            server.quit()
+
+            print(f"[SUCESSO] Email '{assunto}' enviado com sucesso na tentativa {tentativa + 1}!")
+            return True
+        except Exception as e:
+            print(f"[ERRO] Falha ao enviar email (tentativa {tentativa + 1} de {max_tentativas}): {e}")
+            if tentativa < max_tentativas - 1:
+                time.sleep(5)
+    return False
 
 
 def buscar_dados_sheets():
@@ -72,7 +116,6 @@ def buscar_dados_sheets():
                         posicoes_m23[t_norm] = info
                     if not status.startswith("ATIVA"):
                         watchlist.add(t_norm)
-                # Acrescenta tickers de eventual lista de watchlist do Sheets
                 for w in dados.get("watchlist", []) or []:
                     if isinstance(w, str) and w.strip():
                         watchlist.add(w.strip().upper().replace(".", "-"))
@@ -104,7 +147,6 @@ def obter_contexto_macro():
     except Exception as e:
         print(f"[AVISO] Erro ao consultar contexto macro SPY/VIX: {e}")
 
-    # Lógica de lote para Reversão à Média Estrutural
     if spy_var <= -2.0 or vix_val > 32.0:
         fator = 0.0
         modo = f"BLOQUEADO (Crash diário SPY {spy_var:.2f}% ou VIX {vix_val:.2f} > 32)"
@@ -149,7 +191,9 @@ def descarregar_historico(ticker):
 
 
 def main():
-    agora = datetime.now(ZoneInfo("Europe/Lisbon")).strftime("%d/%m/%Y %H:%M")
+    agora_dt = datetime.now(ZoneInfo("Europe/Lisbon"))
+    agora = agora_dt.strftime("%d/%m/%Y %H:%M")
+    data_hoje = agora_dt.strftime("%d/%m/%Y")
     print(f"A iniciar Motor 23: Bollinger + Z-Score Mean Reversion ({agora})...")
 
     posicoes_m23, watchlist, configs = buscar_dados_sheets()
@@ -208,6 +252,7 @@ def main():
         relatorio = "\n".join(linhas) + "\n"
         gravar_relatorio(relatorio)
         print(relatorio)
+        enviar_email(f"tradingRelatorioIA - Motor 23 Bollinger + Z-Score ({data_hoje})", relatorio)
         sys.exit(0)
 
     sinais = []
@@ -228,7 +273,6 @@ def main():
         sma200 = close.rolling(200).mean()
         atr14 = calcular_atr(df, 14)
 
-        # Valores de hoje (-1) e ontem (-2)
         c_hoje = float(close.iloc[-1])
         c_ontem = float(close.iloc[-2])
         h_hoje = float(df["High"].iloc[-1])
@@ -243,12 +287,8 @@ def main():
         if any(np.isnan([c_hoje, c_ontem, bb_inf_hoje, bb_inf_ontem, sma20_hoje, sma200_hoje, z_ontem, rsi_ontem, atr_hoje])):
             continue
 
-        # Filtros:
-        # 1. Ontem em desvio estatístico extremo abaixo da banda inferior
         cond_desvio = (c_ontem < bb_inf_ontem) and (z_ontem <= -2.0) and (rsi_ontem <= 35.0)
-        # 2. Hoje fechou de volta DENTRO da banda inferior (confirmação de reversão)
         cond_reentrada = (c_hoje >= bb_inf_hoje) and (c_hoje < sma20_hoje)
-        # 3. Tendência estrutural saudável (evitar empresas em colapso)
         cond_tendencia = c_hoje > sma200_hoje
 
         if not (cond_desvio and cond_reentrada and cond_tendencia):
@@ -261,7 +301,6 @@ def main():
         if risco_por_acao <= 0:
             continue
 
-        # Alvo conservador: a média SMA20 ou 1.5R (o que for atingido primeiro)
         tp_sma20 = round(sma20_hoje, 2)
         tp_15r = round(gatilho + (1.5 * risco_por_acao), 2)
         alvo_tp = min(tp_sma20, tp_15r) if tp_sma20 > gatilho else tp_15r
@@ -270,7 +309,6 @@ def main():
         valor_investir = round(qtd * gatilho, 2)
         rr = round((alvo_tp - gatilho) / risco_por_acao, 2)
 
-        # Só aceita se o retorno compensar o risco (>= 0.8R)
         if rr < 0.8:
             continue
 
@@ -287,7 +325,6 @@ def main():
             "rr": rr
         })
 
-    # Ordena pelos desvios mais extremos (menor Z-Score)
     sinais.sort(key=lambda x: x["z_ontem"])
 
     if not sinais:
@@ -309,6 +346,9 @@ def main():
     relatorio = "\n".join(linhas) + "\n"
     gravar_relatorio(relatorio)
     print(relatorio)
+
+    # Envio do relatório por email
+    enviar_email(f"tradingRelatorioIA - Motor 23 Bollinger + Z-Score ({data_hoje})", relatorio)
 
     debug_tg = str(configs.get("TELEGRAM_NOTIFICATIONS_DEBUG", "false")).strip().lower() in ["true", "1", "sim", "yes"]
 
