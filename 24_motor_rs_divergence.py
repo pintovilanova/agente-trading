@@ -12,10 +12,13 @@ import os
 import sys
 import time
 import random
+import smtplib
 import requests
 import numpy as np
 import pandas as pd
 import yfinance as yf
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import warnings
@@ -30,6 +33,17 @@ session.headers.update({
 })
 
 WEBHOOK_URL = os.environ.get("WEBHOOK_URL")
+EMAIL_USER = os.environ.get("EMAIL_USER")
+EMAIL_PASS = os.environ.get("EMAIL_PASS")
+
+if EMAIL_USER:
+    EMAIL_USER = EMAIL_USER.strip()
+if EMAIL_PASS:
+    EMAIL_PASS = EMAIL_PASS.strip()
+
+SMTP_SERVER = "smtp.gmail.com"
+SMTP_PORT = 587
+
 RISCO_BASE_USD = 15.50
 FICHEIRO_SAIDA = "comboio_rs_divergence_temp.txt"
 
@@ -46,6 +60,36 @@ WATCHLIST_PADRAO = [
 def gravar_relatorio(conteudo):
     with open(FICHEIRO_SAIDA, "w", encoding="utf-8") as f:
         f.write(conteudo)
+
+
+def enviar_email(assunto, corpo_texto):
+    """Envia o relatório por email via Gmail SMTP."""
+    if not EMAIL_USER or not EMAIL_PASS:
+        print("[AVISO] EMAIL_USER ou EMAIL_PASS não definidos. Email não enviado.")
+        return False
+
+    max_tentativas = 3
+    for tentativa in range(max_tentativas):
+        try:
+            msg = MIMEMultipart()
+            msg["From"] = EMAIL_USER
+            msg["To"] = EMAIL_USER
+            msg["Subject"] = assunto
+            msg.attach(MIMEText(corpo_texto, "plain", "utf-8"))
+
+            server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=15)
+            server.starttls()
+            server.login(EMAIL_USER, EMAIL_PASS)
+            server.sendmail(EMAIL_USER, EMAIL_USER, msg.as_string())
+            server.quit()
+
+            print(f"[SUCESSO] Email '{assunto}' enviado com sucesso na tentativa {tentativa + 1}!")
+            return True
+        except Exception as e:
+            print(f"[ERRO] Falha ao enviar email (tentativa {tentativa + 1} de {max_tentativas}): {e}")
+            if tentativa < max_tentativas - 1:
+                time.sleep(5)
+    return False
 
 
 def buscar_dados_sheets():
@@ -141,7 +185,9 @@ def descarregar_historico(ticker):
 
 
 def main():
-    agora = datetime.now(ZoneInfo("Europe/Lisbon")).strftime("%d/%m/%Y %H:%M")
+    agora_dt = datetime.now(ZoneInfo("Europe/Lisbon"))
+    agora = agora_dt.strftime("%d/%m/%Y %H:%M")
+    data_hoje = agora_dt.strftime("%d/%m/%Y")
     print(f"A iniciar Motor 24: Relative Strength Divergence ({agora})...")
 
     posicoes_m24, watchlist, configs = buscar_dados_sheets()
@@ -204,6 +250,7 @@ def main():
         relatorio = "\n".join(linhas) + "\n"
         gravar_relatorio(relatorio)
         print(relatorio)
+        enviar_email(f"tradingRelatorioIA - Motor 24 RS Divergence ({data_hoje})", relatorio)
         sys.exit(0)
 
     sinais = []
@@ -295,6 +342,9 @@ def main():
     relatorio = "\n".join(linhas) + "\n"
     gravar_relatorio(relatorio)
     print(relatorio)
+
+    # Envio do relatório por email
+    enviar_email(f"tradingRelatorioIA - Motor 24 RS Divergence ({data_hoje})", relatorio)
 
     debug_tg = str(configs.get("TELEGRAM_NOTIFICATIONS_DEBUG", "false")).strip().lower() in ["true", "1", "sim", "yes"]
 
