@@ -98,6 +98,7 @@ jobs:
           TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python 23_motor_bollinger_zscore.py
+        
       - name: 🚀 24 - Executar Motor Relative Strength Divergence
         continue-on-error: true
         env:
