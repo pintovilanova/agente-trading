@@ -1,4 +1,4 @@
-name: 17, 18, 19, 20, 21 e 22 ⚡ Pipeline Tática - Hit and Run & Stage 2
+name: 17 a 23 ⚡ Pipeline Tática - Hit and Run, Stage 2 & Mean Reversion
 
 on:
   schedule:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   run-rsi-rebound-engine:
-    name: ⚙️ Execução Pipeline Tática (M17 + M18 + M19 + M20 + M21 + M22)
+    name: ⚙️ Execução Pipeline Tática (M17 a M23 + M12)
     runs-on: ubuntu-latest
 
     steps:
@@ -29,6 +29,7 @@ jobs:
           pip install google-generativeai google-genai
 
       - name: 🚀 17 - Executar Motor RSI Drop & Rebound
+        continue-on-error: true
         env:
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           EMAIL_USER: ${{ secrets.EMAIL_USER }}
@@ -39,6 +40,7 @@ jobs:
         run: python 17_motor_rsi_drop_rebound.py
 
       - name: 🚀 18 - Executar Motor Momentum Burst
+        continue-on-error: true
         env:
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           EMAIL_USER: ${{ secrets.EMAIL_USER }}
@@ -48,6 +50,7 @@ jobs:
         run: python 18_motor_momentum_burst.py
 
       - name: 🗜️ 19 - Executar Motor Squeeze Breakout
+        continue-on-error: true
         env:
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           EMAIL_USER: ${{ secrets.EMAIL_USER }}
@@ -57,6 +60,7 @@ jobs:
         run: python 19_motor_squeeze_breakout.py
 
       - name: 🧲 20 - (Pullback EMA 20)
+        continue-on-error: true
         env:
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           EMAIL_USER: ${{ secrets.EMAIL_USER }}
@@ -66,6 +70,7 @@ jobs:
         run: python 20_motor_pullback_ema20.py
 
       - name: 🧲 21 - (Confluencia)
+        continue-on-error: true
         env:
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           EMAIL_USER: ${{ secrets.EMAIL_USER }}
@@ -75,6 +80,7 @@ jobs:
         run: python 21_motor_confluencia.py
 
       - name: 🏔️ 22 - (Stage 2 / 52W High Breakout)
+        continue-on-error: true
         env:
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           EMAIL_USER: ${{ secrets.EMAIL_USER }}
@@ -82,6 +88,26 @@ jobs:
           TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python 22_motor_stage2_breakout.py
+
+      - name: 📊 23 - Executar Motor Bollinger + Z-Score Mean Reversion
+        continue-on-error: true
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
+          TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python 23_motor_bollinger_zscore.py
+
+      - name: 🛡️ 12 - Executar Escudo de Correlação de Risco
+        continue-on-error: true
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
+          TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python 12_motor_correlacao_risco.py
 
       - name: 🤖 09 - Orquestrador IA (Síntese Final)
         env:
