@@ -1,4 +1,4 @@
-name: 17 a 23 ⚡ Pipeline Tática - Hit and Run, Stage 2 & Mean Reversion
+name: 17 a 24 ⚡ Pipeline Tática - Hit and Run, Stage 2 & Mean Reversion
 
 on:
   schedule:
@@ -98,7 +98,16 @@ jobs:
           TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python 23_motor_bollinger_zscore.py
-
+      - name: 🚀 24 - Executar Motor Relative Strength Divergence
+        continue-on-error: true
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
+          TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python 24_motor_rs_divergence.py   
+      
       - name: 🛡️ 12 - Executar Escudo de Correlação de Risco
         continue-on-error: true
         env:
