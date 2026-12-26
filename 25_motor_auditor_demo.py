@@ -3,7 +3,7 @@
 # ===================================================================================
 # Guarda automaticamente as propostas diárias dos motores e audita, ao fim de
 # 3 a 4 dias úteis, quais ativaram, bateram Take Profit, Stop Loss ou Time-Stop.
-# Inclui Win Rate por Motor e Ranking de Confiabilidade por Empresa.
+# Inclui Win Rate por Motor, Ranking por Empresa e Selos de Histórico.
 # ===================================================================================
 
 import os
@@ -55,7 +55,7 @@ def extrair_sinais_do_dia(data_str):
     padrao_gatilho = re.compile(r"(?:Gatilho Compra|Gatilho na quebra[^:\n]*|Entrada):\s*\$?([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
     padrao_stop = re.compile(r"Stop\s+(?:Loss|Físico)(?:\s*\([^)]*\))?:\s*\$?([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
     padrao_tp = re.compile(r"Alvo(?:\s+(?:TP|Ref))?(?:\s*\([^)]*\))?:\s*\$?([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
-    
+
     for ficheiro, motor in FONTES_SINAIS:
         if not os.path.exists(ficheiro):
             continue
@@ -218,6 +218,38 @@ def main():
                 f"{r['resultado_pct']:+.2f}% ({r['resultado_r']:+.2f}R)"
             )
 
+    # 4. Etiquetas de Histórico para os Sinais de Hoje (Feedback Loop)
+    if novos:
+        linhas.append("\n🏷️ SELOS DE HISTÓRICO DEMO PARA OS SINAIS DE HOJE:")
+        for s in novos:
+            t = s["ticker"]
+            m = s["motor"]
+            hist_t = [r for r in fechados if r["ticker"] == t]
+            hist_m = [r for r in fechados if r["motor"] == m]
+
+            # Selo da Empresa
+            if len(hist_t) < 2:
+                selo_t = "🟡 NOVO"
+            else:
+                wr_t = sum(1 for r in hist_t if r["resultado_r"] > 0) / len(hist_t) * 100
+                saldo_t = sum(r["resultado_r"] for r in hist_t)
+                if wr_t >= 66 and saldo_t > 0:
+                    selo_t = f"🟢 HOT ({wr_t:.0f}% | {saldo_t:+.1f}R)"
+                elif wr_t <= 33 or saldo_t <= -1.5:
+                    selo_t = f"🔴 FRIO ({wr_t:.0f}% | {saldo_t:+.1f}R)"
+                else:
+                    selo_t = f"⚪ NEUTRO ({wr_t:.0f}% | {saldo_t:+.1f}R)"
+
+            # Selo do Motor
+            if len(hist_m) >= 5:
+                saldo_m = sum(r["resultado_r"] for r in hist_m)
+                selo_m = "⚡ MOTOR QUENTE" if saldo_m > 0 else "❄️ MOTOR FRIO"
+            else:
+                selo_m = "⏳ MOTOR EM TESTE"
+
+            linhas.append(f"- [{m}] {t}: {selo_t} | {selo_m}")
+
+    # 5. Grava e imprime tudo no comboio_demo_temp.txt
     relatorio = "\n".join(linhas) + "\n"
     with open(FICHEIRO_SAIDA, "w", encoding="utf-8") as f:
         f.write(relatorio)
