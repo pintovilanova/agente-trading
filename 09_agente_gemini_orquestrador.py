@@ -179,7 +179,8 @@ ficheiros_alvo = [
     "comboio_confluencia_temp.txt",   # Motor 21 (Confluência Suprema)
     "comboio_stage2_temp.txt",        # Motor 22 (Stage 2 / 52W High Breakout)
     "comboio_bollinger_temp.txt",     # Motor 23 (Bollinger + Z-Score Mean Reversion)
-    "comboio_rs_divergence_temp.txt"  # Motor 24 (Relative Strength Divergence)
+    "comboio_rs_divergence_temp.txt", # Motor 24 (Relative Strength Divergence)
+    "comboio_demo_temp.txt"           # Motor 25 (Auditor Demo / Shadow Portfolio)
 ]
 
 conteudo_bruto_total = ""
@@ -226,6 +227,7 @@ else:
                 "EXAUSTÃO ESTATÍSTICA" in dados or
                 "DADOS DOS ATIVOS" in dados or
                 "MODO DEFENSIVO" in dados or
+                "AUDITORIA DEMO" in dados or
                 ("Nenhum ativo" not in dados and "[SEM OPORTUNIDADES]" not in dados and "[MERCADO FRACO]" not in dados)
             ):
                 conteudo_bruto_total += f"{dados}\n"
@@ -258,6 +260,8 @@ else:
                 conteudo_bruto_total += "✅ Nenhum ativo em reentrada estatística de Bollinger/Z-Score hoje. (Modo Silêncio ativo).\n"
             elif ficheiro == "comboio_rs_divergence_temp.txt":
                 conteudo_bruto_total += "✅ Nenhum líder em divergência de força relativa (RS Divergence) detetado hoje. (Modo Silêncio ativo).\n"
+            elif ficheiro == "comboio_demo_temp.txt":
+                conteudo_bruto_total += "⏳ Auditoria Demo sem histórico suficiente hoje. (Modo Silêncio ativo).\n"
             else:
                 conteudo_bruto_total += "[ERRO: FICHEIRO NÃO ENCONTRADO - MOTOR PODE TER FALHADO]\n"
 
@@ -308,7 +312,7 @@ A tua missão é ler integralmente este conteúdo, processar **TODOS** os ativos
    - Posições ativas na carteira (com 'PosicaoAtiva: SIM' ou detidas) NÃO PODEM ter novas ordens de compra sugeridas.
    - Na secção do Motor 12 (Correlação de Risco), verifica e menciona **TODOS** os novos sinais aprovados hoje (incluindo os dos Motores 03, 05, 17, 21, 22, 23 e 24) cruzados com as posições ativas e entre si. Respeita eventuais vetos de correlação >= 80% reportados pelo Motor 12.
 7. TABELA FINAL OBRIGATÓRIA (SÍNTESE DE ORDENS):
-   É ESTRITAMENTE OBRIGATÓRIO terminar o relatório com uma secção final intitulada "## 12. SÍNTESE DE ORDENS PARA APROVAÇÃO DO GESTOR DE CONTA" contendo uma tabela Markdown formatada exatamente com esta estrutura:
+   É ESTRITAMENTE OBRIGATÓRIO apresentar a tabela de síntese numa secção intitulada "## 12. SÍNTESE DE ORDENS PARA APROVAÇÃO DO GESTOR DE CONTA" formatada exatamente com esta estrutura:
 
    | Ticker | Estratégia | Prioridade | Tipo de Ordem | Preço Entrada | Stop Loss | Take Profit | Qtd | Alocação Est. | Notas Táticas |
    | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -320,6 +324,9 @@ A tua missão é ler integralmente este conteúdo, processar **TODOS** os ativos
    - Inclui TODAS as novas ordens aprovadas (US, Europa, Motor 03 Pânico, Motor 05 Connors-Chan, Motor 17 RSI Drop, Motor 18, Motor 19, Motor 20, Motor 22 Stage 2, Motor 23 Bollinger + Z-Score e Motor 24 RS Divergence) respeitando os limites do Disjuntor Macro e do Motor 16.
    - Inclui os sinais do Motor 21 com nota explícita de "SNIPER", os do Motor 22 com "STAGE 2 (2-6 SEM)", os do Motor 23 com "BOLLINGER Z-SCORE (5D)" e os do Motor 24 com "RS DIVERGENCE (10D)" nas Notas Táticas.
    - Respeita rigorosamente a moeda de cada ativo (USD, EUR, GBP, CHF, etc.).
+8. AUDITORIA DEMO / SHADOW PORTFOLIO (MOTOR 25 - `comboio_demo_temp.txt`):
+   - Inclui uma secção final curta após a tabela intitulada **"## 13. AUDITORIA DEMO (SHADOW PORTFOLIO - 3 A 4 DIAS)"**.
+   - Apresenta o Win Rate global, o desempenho por motor e o Ranking de Confiabilidade por Empresa exatamente como vieram em `comboio_demo_temp.txt`.
 
 DADOS RECOLHIDOS HOJE NOS FICHEIROS:
 {conteudo_bruto_total}
