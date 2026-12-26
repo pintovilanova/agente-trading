@@ -319,6 +319,7 @@ A tua missão é ler integralmente este conteúdo, processar **TODOS** os ativos
 
    - Na coluna **Prioridade**, classifica cada nova ordem como **`A+`** (RS >= 90 e confirmação `BUY STOP`), **`A`** (RS >= 80 ou `BUY LIMIT` em líder elite) ou **`B`** (restantes aprovadas). Para posições ativas, usa **`ATIVA`**.
    - Dentro das células da tabela (especialmente na coluna Notas Táticas), NUNCA uses barras verticais (`|`); usa apenas hífen (`-`) ou ponto e vírgula (`;`) para separar informações e não partir a estrutura Markdown.
+   - Sempre que `comboio_demo_temp.txt` apresentar um selo de histórico demo para um ticker de hoje (ex.: `🟢 HOT`, `🔴 FRIO`, `🟡 NOVO`, `⚪ NEUTRO`), adiciona esse selo no início da coluna **Notas Táticas** desse ativo na tabela final.
    - Inclui TODAS as ordens de colheita parcial de lucro a 2R (Profit Harvest) geradas pelo Motor 15 no topo da tabela.
    - Inclui TODAS as ações ativas em carteira auditadas pelos Motores (M17, M18, M19, M20, M21, M22, M23 e M24) com a respetiva recomendação (MANTER, MANTER POSITION SWING, SUBIR TRAILING STOP, SUBIR STOP P/ BE, FECHAR POR ALVO, FECHAR POR TIME-STOP ou STOP LOSS).
    - Inclui TODAS as novas ordens aprovadas (US, Europa, Motor 03 Pânico, Motor 05 Connors-Chan, Motor 17 RSI Drop, Motor 18, Motor 19, Motor 20, Motor 22 Stage 2, Motor 23 Bollinger + Z-Score e Motor 24 RS Divergence) respeitando os limites do Disjuntor Macro e do Motor 16.
@@ -326,7 +327,7 @@ A tua missão é ler integralmente este conteúdo, processar **TODOS** os ativos
    - Respeita rigorosamente a moeda de cada ativo (USD, EUR, GBP, CHF, etc.).
 8. AUDITORIA DEMO / SHADOW PORTFOLIO (MOTOR 25 - `comboio_demo_temp.txt`):
    - Inclui uma secção final curta após a tabela intitulada **"## 13. AUDITORIA DEMO (SHADOW PORTFOLIO - 3 A 4 DIAS)"**.
-   - Apresenta o Win Rate global, o desempenho por motor e o Ranking de Confiabilidade por Empresa exatamente como vieram em `comboio_demo_temp.txt`.
+   - Apresenta o Win Rate global, o desempenho por motor, o Ranking de Confiabilidade por Empresa e as últimas trades encerradas exatamente como vieram em `comboio_demo_temp.txt`.
 
 DADOS RECOLHIDOS HOJE NOS FICHEIROS:
 {conteudo_bruto_total}
