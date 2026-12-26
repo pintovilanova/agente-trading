@@ -5,6 +5,9 @@ on:
     - cron: '0 21 * * 1-5'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   execucao-diaria:
     name: ⚙️ Operação e Auditoria
@@ -234,7 +237,7 @@ jobs:
           TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python 23_motor_bollinger_zscore.py
-        
+
       - name: 🚀 24 - Executar Motor Relative Strength Divergence
         continue-on-error: true
         env:
@@ -243,7 +246,7 @@ jobs:
           EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
           TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python 24_motor_rs_divergence.py      
+        run: python 24_motor_rs_divergence.py
 
       # ==========================================================
       # 4. ESCUDO DE CORRELAÇÃO (Cruza TODOS os sinais com a carteira)
@@ -257,6 +260,23 @@ jobs:
           TELEGRAM_BOT_TOKEN_GERAL: ${{ secrets.TELEGRAM_BOT_TOKEN_GERAL }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python 12_motor_correlacao_risco.py
+
+      # ==========================================================
+      # 4.5 AUDITORIA DEMO / SHADOW PORTFOLIO (MOTOR 25)
+      # ==========================================================
+      - name: 🧪 25 - Executar Motor Auditor Demo (Shadow Portfolio)
+        continue-on-error: true
+        run: python 25_motor_auditor_demo.py
+
+      - name: 💾 Guardar histórico demo_signals_log.json
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ -f demo_signals_log.json ]; then
+            git add demo_signals_log.json
+            git diff --staged --quiet || (git commit -m "chore: update demo signals log" && git push)
+          fi
 
       # ==========================================================
       # 5. AUDITORIA FINAL IA (Corre e envia o que foi recolhido)
