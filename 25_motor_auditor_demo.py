@@ -52,10 +52,10 @@ def guardar_log(registos):
 def extrair_sinais_do_dia(data_str):
     novos = []
     padrao_ticker = re.compile(r"🔹\s*\[([A-Z0-9.\-]+)\]")
-    padrao_gatilho = re.compile(r"(?:Gatilho Compra|BUY STOP|Entrada).*?\$([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
-    padrao_stop = re.compile(r"Stop(?: Loss| Físico)?.*?\$([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
-    padrao_tp = re.compile(r"Alvo.*?\$([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
-
+    padrao_gatilho = re.compile(r"(?:Gatilho Compra|Gatilho na quebra[^:\n]*|Entrada):\s*\$?([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
+    padrao_stop = re.compile(r"Stop\s+(?:Loss|Físico)(?:\s*\([^)]*\))?:\s*\$?([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
+    padrao_tp = re.compile(r"Alvo(?:\s+(?:TP|Ref))?(?:\s*\([^)]*\))?:\s*\$?([0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
+    
     for ficheiro, motor in FONTES_SINAIS:
         if not os.path.exists(ficheiro):
             continue
