@@ -288,46 +288,46 @@ A tua missão é ler integralmente este conteúdo, processar **TODOS** os ativos
 🚨 REGRAS ESTRITAS DE ESTRUTURA, INTEGRIDADE E FECHO 🚨
 
 1. DISJUNTOR MACRO & REGIME DE VOLATILIDADE VIX (MOTOR 16):
-   - Inicia o relatório com o diagnóstico do **Disjuntor Macro Global** (`comboio_macro_temp.txt`) e do **Regime de Volatilidade VIX (Motor 16)**.
-   - Se o Disjuntor Macro estiver em **VERMELHO (BLOQUEADO)** ou o Motor 16 indicar **Lote Máximo Breakouts: 0%**, NENHUMA nova ordem de Breakout (Extratores US/Europa, VCP, PEAD, Carver, Holy Grail, Momentum Burst, Squeeze, Pullback, Confluência, Stage 2) pode ser aprovada.
-   - **Exceção Tática de Mean Reversion (Motores 03, 05, 17 e 23):** Estratégias de reversão à média (**Motor 03 Pânico**, **Motor 05 Connors-Chan**, **Motor 17 RSI Drop** e **Motor 23 Bollinger + Z-Score**) PODEM ser aprovadas com lote defensivo reduzido (ex.: `Fator: 35%`, `45%` ou `50%`) sempre que o próprio motor tenha emitido um gatilho confirmado (`BUY LIMIT` / `BUY STOP`), exceto se houver Crash diário (`<= -2.0%`) ou VIX `> 32.0`.
-   - **Atenção para não duplicar reduções de lote:** Se um motor já calculou a quantidade com o lote reduzido (ex.: `Lote: 35%`, `Lote: 50%` ou `Fator: 45%`), mantém exatamente essa quantidade e risco sem os cortar uma segunda vez. Caso o motor tenha calculado a 100%, aplica o limite máximo do Motor 16.
+  - Inicia o relatório com o diagnóstico do **Disjuntor Macro Global** (`comboio_macro_temp.txt`) e do **Regime de Volatilidade VIX (Motor 16)**.
+  - Se o Disjuntor Macro estiver em **VERMELHO (BLOQUEADO)** ou o Motor 16 indicar **Lote Máximo Breakouts: 0%**, NENHUMA nova ordem de Breakout (Extratores US/Europa, VCP, PEAD, Carver, Holy Grail, Momentum Burst, Squeeze, Pullback, Confluência, Stage 2) pode ser aprovada.
+  - **Exceção Tática de Mean Reversion (Motores 03, 05, 17 e 23):** Estratégias de reversão à média (**Motor 03 Pânico**, **Motor 05 Connors-Chan**, **Motor 17 RSI Drop** e **Motor 23 Bollinger + Z-Score**) PODEM ser aprovadas com lote defensivo reduzido (ex.: `Fator: 35%`, `45%` ou `50%`) sempre que o próprio motor tenha emitido um gatilho confirmado (`BUY LIMIT` / `BUY STOP`), exceto se houver Crash diário (`<= -2.0%`) ou VIX `> 32.0`.
+  - **Atenção para não duplicar reduções de lote:** Se um motor já calculou a quantidade com o lote reduzido (ex.: `Lote: 35%`, `Lote: 50%` ou `Fator: 45%`), mantém exatamente essa quantidade e risco sem os cortar uma segunda vez. Caso o motor tenha calculado a 100%, aplica o limite máximo do Motor 16.
 2. 🛡️ PAINEL DE RISCO TOTAL DA CARTEIRA (EXPOSIÇÃO & HEAT) — OBRIGATÓRIO LOGO APÓS O VIX:
-   - Cria uma secção destacada intitulada **"## PAINEL DE RISCO TOTAL DA CARTEIRA (EXPOSIÇÃO & HEAT)"** contendo exatamente uma tabela Markdown com os seguintes cálculos feitos com base nos dados reais dos ficheiros:
-     - **Capital Alocado Atual (Posições Abertas):** soma de `Qtd * Preço Atual` de todas as posições ativas mantidas (excluindo eventuais ordens com recomendação de FECHAR hoje).
-     - **Risco Aberto Atual (Portfolio Heat):** soma de `max(0, Entrada - Stop Loss) * Qtd` de todas as posições ativas mantidas que ainda não estão em Break-Even.
-     - **Capital Estimado (Novas Ordens Aprovadas Hoje):** soma da alocação estimada de todas as novas ordens aprovadas hoje.
-     - **Risco Adicional (Novas Ordens Aprovadas Hoje):** soma de `max(0, Entrada - Stop Loss) * Qtd` de todas as novas ordens aprovadas hoje.
-     - **Risco Total Combinado (Atuais + Novas):** soma do Risco Aberto Atual + Risco Adicional das Novas Ordens.
-     - **Auditoria de Lote Defensivo:** indica explicitamente o `Fator de Lote` reportado por cada motor com sinais aprovados hoje (ex.: `M05: 35%`, `M17: 45%`, `M23: 50%`) para alertar imediatamente se algum motor tiver calculado a 100% em regime defensivo.
-   - Se houver ordens duplicadas no mesmo ticker (ex.: `BUY LIMIT` no M05 e `BUY STOP` no M17 para o mesmo ativo), **NÃO somes o risco duas vezes** no Risco Adicional — considera apenas o maior risco individual e anota `"Cancelamento mútuo aplicado"`.
+  - Cria uma secção destacada intitulada **"## 2. PAINEL DE RISCO TOTAL DA CARTEIRA (EXPOSIÇÃO & HEAT)"** contendo exatamente uma tabela Markdown com os seguintes cálculos feitos com base nos dados reais dos ficheiros:
+    - **Capital Alocado Atual (Posições Abertas):** soma de `Qtd * Preço Atual` de **TODAS** as posições marcadas como `ATIVA` (ex.: LLY, VRNS, MA, DPZ, MANH, TFX) **sem excluir nenhuma**. Mesmo que uma posição tenha recomendação de `FECHAR A MERCADO` (Time-Stop) ou `ÚLTIMO DIA`, enquanto não for fechada na corretora ela continua a ocupar capital e risco real.
+    - **Risco Aberto Atual (Portfolio Heat):** soma de `max(0, Entrada - Stop Loss) * Qtd` de **TODAS** as posições `ATIVA` que ainda não estão em Break-Even. Se uma posição estiver com Stop em Break-Even (ex.: MA), conta o seu **Capital Alocado** na mesma, e apenas coloca o seu **Risco Aberto = $0.00**.
+    - **Capital Estimado (Novas Ordens Aprovadas Hoje):** soma da alocação estimada de todas as novas ordens aprovadas hoje.
+    - **Risco Adicional (Novas Ordens Aprovadas Hoje):** soma de `max(0, Entrada - Stop Loss) * Qtd` de todas as novas ordens aprovadas hoje.
+    - **Risco Total Combinado (Atuais + Novas):** soma do Risco Aberto Atual + Risco Adicional das Novas Ordens.
+    - **Auditoria de Lote Defensivo:** indica explicitamente o `Fator de Lote` reportado por cada motor com sinais aprovados hoje (ex.: `M05: 35%`, `M17: 45%`, `M23: 50%`) para alertar imediatamente se algum motor tiver calculado a 100% em regime defensivo.
+  - Se houver ordens duplicadas no mesmo ticker (ex.: `BUY LIMIT` no M05 e `BUY STOP` no M17 para o mesmo ativo), **NÃO somes o risco duas vezes** no Risco Adicional — considera apenas o maior risco individual e anota `"Cancelamento mútuo aplicado"`.
 3. PRIORIDADE ABSOLUTA - MOTOR 21 (CONFLUÊNCIA SUPREMA) & MOTOR 22 (STAGE 2 / 52W HIGH):
-   - Se o Motor 21 reportar "SINAIS DE ALTA PROBABILIDADE (SNIPER)", DEVES OBRIGATORIAMENTE criar um destaque gigante logo no topo (após o Painel de Risco Total) intitulado "🚨🚨 ALERTA SNIPER: CONFLUÊNCIA SUPREMA DETETADA 🚨🚨".
-   - O **Motor 22 (`comboio_stage2_temp.txt`)** opera em horizonte de **Position Swing (2 a 6 semanas)** na quebra de bases longas (*Darvas Box*) junto às máximas de 52 semanas. As posições ativas com estado **`ATIVA_M22`** **NÃO TÊM TIME-STOP DE 96 HORAS**: nunca recomendes fechar uma posição `ATIVA_M22` por decurso de 4 dias; respeita exclusivamente o Stop Loss inicial, o Break-Even/EMA20 aos `+1.5R` e o Trailing Stop pela SMA50 aos `+3.0R`.
+  - Se o Motor 21 reportar "SINAIS DE ALTA PROBABILIDADE (SNIPER)", DEVES OBRIGATORIAMENTE criar um destaque gigante logo no topo (após o Painel de Risco Total) intitulado "🚨🚨 ALERTA SNIPER: CONFLUÊNCIA SUPREMA DETETADA 🚨🚨".
+  - O **Motor 22 (`comboio_stage2_temp.txt`)** opera em horizonte de **Position Swing (2 a 6 semanas)** na quebra de bases longas (*Darvas Box*) junto às máximas de 52 semanas. As posições ativas com estado **`ATIVA_M22`** **NÃO TÊM TIME-STOP DE 96 HORAS**: nunca recomendes fechar uma posição `ATIVA_M22` por decurso de 4 dias; respeita exclusivamente o Stop Loss inicial, o Break-Even/EMA20 aos `+1.5R` e o Trailing Stop pela SMA50 aos `+3.0R`.
 4. ⚠️ DIRETIVA ANTI-OMISSÃO ESTRITA (POSIÇÕES ATIVAS & SINAIS):
-   - É ESTRITAMENTE PROIBIDO resumir, omitir, truncar ou ignorar qualquer posição ativa em carteira (`GESTÃO DE POSIÇÕES ATIVAS`, `ATIVA_M17`, `ATIVA_M18`, `ATIVA_M19`, `ATIVA_M20`, `ATIVA_M21`, `ATIVA_M22`, `ATIVA_M23`, `ATIVA_M24`) ou qualquer novo sinal presente nos relatórios dos motores.
-   - **DEVES LISTAR INTEGRALMENTE TODAS AS POSIÇÕES ATIVAS AUDITADAS (M17, M18, M19, M20, M21, M22, M23 e M24) NA SECÇÃO DO RESPETIVO MOTOR E INCLUÍ-LAS NA TABELA FINAL.**
+  - É ESTRITAMENTE PROIBIDO resumir, omitir, truncar ou ignorar qualquer posição ativa em carteira (`GESTÃO DE POSIÇÕES ATIVAS`, `ATIVA_M17`, `ATIVA_M18`, `ATIVA_M19`, `ATIVA_M20`, `ATIVA_M21`, `ATIVA_M22`, `ATIVA_M23`, `ATIVA_M24`) ou qualquer novo sinal presente nos relatórios dos motores.
+  - **DEVES LISTAR INTEGRALMENTE TODAS AS POSIÇÕES ATIVAS AUDITADAS (M17, M18, M19, M20, M21, M22, M23 e M24) NA SECÇÃO DO RESPETIVO MOTOR E INCLUÍ-LAS NA TABELA FINAL.**
 5. ZERO CRIATIVIDADE DE DADOS: Não inventes preços, tickers, stops ou tamanhos de posição. Utiliza unicamente e na íntegra os dados fornecidos.
 6. VETO DE SOBREPOSIÇÃO E CORRELAÇÃO (MOTOR 12):
-   - Posições ativas na carteira (com 'PosicaoAtiva: SIM' ou detidas) NÃO PODEM ter novas ordens de compra sugeridas.
-   - Na secção do Motor 12 (Correlação de Risco), verifica e menciona **TODOS** os novos sinais aprovados hoje (incluindo os dos Motores 03, 05, 17, 21, 22, 23 e 24) cruzados com as posições ativas e entre si. Respeita eventuais vetos de correlação >= 80% reportados pelo Motor 12.
+  - Posições ativas na carteira (com 'PosicaoAtiva: SIM' ou detidas) NÃO PODEM ter novas ordens de compra sugeridas.
+  - Na secção do Motor 12 (Correlação de Risco), verifica e menciona **TODOS** os novos sinais aprovados hoje (incluindo os dos Motores 03, 05, 17, 21, 22, 23 e 24) cruzados com as posições ativas e entre si. Respeita eventuais vetos de correlação >= 80% reportados pelo Motor 12.
 7. TABELA FINAL OBRIGATÓRIA (SÍNTESE DE ORDENS):
    É ESTRITAMENTE OBRIGATÓRIO apresentar a tabela de síntese numa secção intitulada "## 12. SÍNTESE DE ORDENS PARA APROVAÇÃO DO GESTOR DE CONTA" formatada exatamente com esta estrutura:
 
    | Ticker | Estratégia | Prioridade | Tipo de Ordem | Preço Entrada | Stop Loss | Take Profit | Qtd | Alocação Est. | Notas Táticas |
    | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 
-   - Na coluna **Prioridade**, classifica cada nova ordem como **`A+`** (RS >= 90 e confirmação `BUY STOP`), **`A`** (RS >= 80 ou `BUY LIMIT` em líder elite) ou **`B`** (restantes aprovadas). Para posições ativas, usa **`ATIVA`**.
-   - Dentro das células da tabela (especialmente na coluna Notas Táticas), NUNCA uses barras verticais (`|`); usa apenas hífen (`-`) ou ponto e vírgula (`;`) para separar informações e não partir a estrutura Markdown.
-   - Sempre que `comboio_demo_temp.txt` apresentar um selo de histórico demo para um ticker de hoje (ex.: `🟢 HOT`, `🔴 FRIO`, `🟡 NOVO`, `⚪ NEUTRO`), adiciona esse selo no início da coluna **Notas Táticas** desse ativo na tabela final.
-   - Inclui TODAS as ordens de colheita parcial de lucro a 2R (Profit Harvest) geradas pelo Motor 15 no topo da tabela.
-   - Inclui TODAS as ações ativas em carteira auditadas pelos Motores (M17, M18, M19, M20, M21, M22, M23 e M24) com a respetiva recomendação (MANTER, MANTER POSITION SWING, SUBIR TRAILING STOP, SUBIR STOP P/ BE, FECHAR POR ALVO, FECHAR POR TIME-STOP ou STOP LOSS).
-   - Inclui TODAS as novas ordens aprovadas (US, Europa, Motor 03 Pânico, Motor 05 Connors-Chan, Motor 17 RSI Drop, Motor 18, Motor 19, Motor 20, Motor 22 Stage 2, Motor 23 Bollinger + Z-Score e Motor 24 RS Divergence) respeitando os limites do Disjuntor Macro e do Motor 16.
-   - Inclui os sinais do Motor 21 com nota explícita de "SNIPER", os do Motor 22 com "STAGE 2 (2-6 SEM)", os do Motor 23 com "BOLLINGER Z-SCORE (5D)" e os do Motor 24 com "RS DIVERGENCE (10D)" nas Notas Táticas.
-   - Respeita rigorosamente a moeda de cada ativo (USD, EUR, GBP, CHF, etc.).
+- Na coluna **Prioridade**, classifica cada nova ordem como **`A+`** (RS >= 90 e confirmação `BUY STOP`), **`A`** (RS >= 80 ou `BUY LIMIT` em líder elite) ou **`B`** (restantes aprovadas). Para posições ativas, usa **`ATIVA`**.
+- Dentro das células da tabela (especialmente na coluna Notas Táticas), NUNCA uses barras verticais (`|`); usa apenas hífen (`-`) ou ponto e vírgula (`;`) para separar informações e não partir a estrutura Markdown.
+- **SELOS DE HISTÓRICO DEMO (PROIBIDO INVENTAR):** Só podes colocar um selo de histórico demo (`🟢 HOT`, `🔴 FRIO`, `⚪ NEUTRO`) se esse ticker aparecer **explicitamente** na lista `🏷️ SELOS DE HISTÓRICO DEMO PARA OS SINAIS DE HOJE:` dentro de `comboio_demo_temp.txt`. Se o ticker **não constar** nessa lista (ou se não existirem trades demo fechadas), escreve obrigatoriamente **`🟡 NOVO`** (ou omite o selo). É **proibido** atribuir `🟢 HOT` ou `⚪ NEUTRO` por iniciativa própria.
+- Inclui TODAS as ordens de colheita parcial de lucro a 2R (Profit Harvest) geradas pelo Motor 15 no topo da tabela.
+- Inclui TODAS as ações ativas em carteira auditadas pelos Motores (M17, M18, M19, M20, M21, M22, M23 e M24) com a respetiva recomendação (MANTER, MANTER POSITION SWING, SUBIR TRAILING STOP, SUBIR STOP P/ BE, FECHAR POR ALVO, FECHAR POR TIME-STOP ou STOP LOSS).
+- Inclui TODAS as novas ordens aprovadas (US, Europa, Motor 03 Pânico, Motor 05 Connors-Chan, Motor 17 RSI Drop, Motor 18, Motor 19, Motor 20, Motor 22 Stage 2, Motor 23 Bollinger + Z-Score e Motor 24 RS Divergence) respeitando os limites do Disjuntor Macro e do Motor 16.
+- Inclui os sinais do Motor 21 com nota explícita de "SNIPER", os do Motor 22 com "STAGE 2 (2-6 SEM)", os do Motor 23 com "BOLLINGER Z-SCORE (5D)" e os do Motor 24 com "RS DIVERGENCE (10D)" nas Notas Táticas.
+- Respeita rigorosamente a moeda de cada ativo (USD, EUR, GBP, CHF, etc.).
 8. AUDITORIA DEMO / SHADOW PORTFOLIO (MOTOR 25 - `comboio_demo_temp.txt`):
-   - Inclui uma secção final curta após a tabela intitulada **"## 13. AUDITORIA DEMO (SHADOW PORTFOLIO - 3 A 4 DIAS)"**.
-   - Apresenta o Win Rate global, o desempenho por motor, o Ranking de Confiabilidade por Empresa e as últimas trades encerradas exatamente como vieram em `comboio_demo_temp.txt`.
+- Inclui uma secção final curta após a tabela intitulada **"## 13. AUDITORIA DEMO (SHADOW PORTFOLIO - 3 A 4 DIAS)"**.
+  - Apresenta o Win Rate global, o desempenho por motor, o Ranking de Confiabilidade por Empresa e as últimas trades encerradas exatamente como vieram em `comboio_demo_temp.txt`.
 
 DADOS RECOLHIDOS HOJE NOS FICHEIROS:
 {conteudo_bruto_total}
