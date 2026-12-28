@@ -3,7 +3,8 @@
 # ===================================================================================
 # Guarda automaticamente as propostas diárias dos motores e audita, ao fim de
 # 3 a 4 dias úteis, quais ativaram, bateram Take Profit, Stop Loss ou Time-Stop.
-# Inclui Win Rate por Motor, Ranking por Empresa e Selos de Histórico.
+# Inclui Win Rate por Motor, Ranking por Empresa, Selos de Histórico e trava
+# por data (ultima_auditoria) para evitar contagem dupla no mesmo dia.
 # ===================================================================================
 
 import os
@@ -82,6 +83,7 @@ def extrair_sinais_do_dia(data_str):
                     "tp": float(m_tp.group(1)),
                     "status": "PENDENTE_DEMO",
                     "dias_decorridos": 0,
+                    "ultima_auditoria": None,
                     "preco_fecho": None,
                     "resultado_r": 0.0,
                     "resultado_pct": 0.0,
@@ -90,7 +92,12 @@ def extrair_sinais_do_dia(data_str):
 
 
 def auditar_registos(registos, data_hoje_str):
-    ativos = [r for r in registos if r["status"] in ("PENDENTE_DEMO", "ATIVA_DEMO")]
+    ativos = [
+        r for r in registos
+        if r["status"] in ("PENDENTE_DEMO", "ATIVA_DEMO")
+        and r["data_sinal"] != data_hoje_str
+        and r.get("ultima_auditoria") != data_hoje_str
+    ]
     if not ativos:
         return registos
 
@@ -105,6 +112,9 @@ def auditar_registos(registos, data_hoje_str):
         if r["status"] not in ("PENDENTE_DEMO", "ATIVA_DEMO"):
             continue
         if r["data_sinal"] == data_hoje_str:
+            continue
+        # Trava por data: impede contar o mesmo dia útil duas vezes
+        if r.get("ultima_auditoria") == data_hoje_str:
             continue
 
         t = r["ticker"]
@@ -125,6 +135,7 @@ def auditar_registos(registos, data_hoje_str):
             continue
 
         r["dias_decorridos"] += 1
+        r["ultima_auditoria"] = data_hoje_str
 
         # 1. Verifica ativação do Buy Stop
         if r["status"] == "PENDENTE_DEMO":
@@ -162,11 +173,10 @@ def main():
     registos = carregar_log()
     ids_existentes = {r["id"] for r in registos}
 
-    # 1. Audita sinais de dias anteriores
+    # 1. Audita sinais de dias anteriores (respeitando trava ultima_auditoria)
     registos = auditar_registos(registos, data_str)
 
     # 2. Regista os novos sinais gerados hoje (com filtro anti-duplicados)
-    # Bloqueia novos registos se já existir o mesmo (motor, ticker) pendente ou ativo
     ativos_abertos = {
         (r["motor"], r["ticker"])
         for r in registos
