@@ -3,8 +3,11 @@
 # ===================================================================================
 # Guarda automaticamente as propostas diárias dos motores e audita, ao fim de
 # 3 a 4 dias úteis, quais ativaram, bateram Take Profit, Stop Loss ou Time-Stop.
-# Inclui Win Rate por Motor, Ranking por Empresa, Selos de Histórico e trava
-# por data (ultima_auditoria) para evitar contagem dupla no mesmo dia.
+# Inclui:
+# - Filtro anti-duplicados por (motor, ticker)
+# - Trava por data (ultima_auditoria) para evitar contagem dupla no mesmo dia
+# - Retenção automática (todos os abertos + últimos 500 fechados)
+# - Win Rate por Motor, Ranking por Empresa e Selos de Histórico
 # ===================================================================================
 
 import os
@@ -19,7 +22,8 @@ warnings.filterwarnings("ignore")
 
 FICHEIRO_LOG = "demo_signals_log.json"
 FICHEIRO_SAIDA = "comboio_demo_temp.txt"
-DIAS_MAX_DEMO = 4  # Horizonte de avaliação em dias úteis
+DIAS_MAX_DEMO = 4   # Horizonte de avaliação em dias úteis
+MAX_FECHADOS = 500  # Limite de registos históricos fechados a manter no JSON
 
 FONTES_SINAIS = [
     ("comboio_vcp_temp.txt", "M07_VCP"),
@@ -197,14 +201,23 @@ def main():
         ativos_abertos.add(chave)
 
     registos.extend(novos)
+
+    # 3. Limpa histórico antigo: mantém todos os abertos + últimos 500 fechados
+    abertos = [r for r in registos if r["status"] in ("PENDENTE_DEMO", "ATIVA_DEMO")]
+    fechados_todos = [r for r in registos if r["status"] not in ("PENDENTE_DEMO", "ATIVA_DEMO")]
+    if len(fechados_todos) > MAX_FECHADOS:
+        fechados_todos = fechados_todos[-MAX_FECHADOS:]
+    registos = fechados_todos + abertos
+
     guardar_log(registos)
 
-    # 3. Gera relatório resumo para o Orquestrador 09
+    # 4. Gera relatório resumo para o Orquestrador 09
     fechados = [r for r in registos if r["status"] in ("WIN_DEMO", "LOSS_DEMO", "TIME_STOP_DEMO")]
     linhas = [
         f"🧪 MOTOR 25 - AUDITORIA DEMO / SHADOW PORTFOLIO ({agora_dt.strftime('%d/%m/%Y %H:%M')})",
         "=" * 70,
         f"📥 Novos sinais registados hoje ({DIAS_MAX_DEMO}d úteis): {len(novos)} (Duplicados ignorados: {ignorados_dup})",
+        f"🗂️ Histórico retido: {len(abertos)} abertos | {len(fechados_todos)}/{MAX_FECHADOS} fechados",
         ""
     ]
 
@@ -247,7 +260,7 @@ def main():
                 f"{r['resultado_pct']:+.2f}% ({r['resultado_r']:+.2f}R)"
             )
 
-    # 4. Etiquetas de Histórico para os Sinais de Hoje (Feedback Loop)
+    # 5. Etiquetas de Histórico para os Sinais de Hoje (Feedback Loop)
     if novos:
         linhas.append("\n🏷️ SELOS DE HISTÓRICO DEMO PARA OS SINAIS DE HOJE:")
         for s in novos:
@@ -278,7 +291,7 @@ def main():
 
             linhas.append(f"- [{m}] {t}: {selo_t} | {selo_m}")
 
-    # 5. Grava e imprime tudo no comboio_demo_temp.txt
+    # 6. Grava e imprime tudo no comboio_demo_temp.txt
     relatorio = "\n".join(linhas) + "\n"
     with open(FICHEIRO_SAIDA, "w", encoding="utf-8") as f:
         f.write(relatorio)
