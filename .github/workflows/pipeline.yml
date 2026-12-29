@@ -2,7 +2,7 @@ name: 00 - 🚀 Pipeline Diária de Trading Institucional
 
 on:
   schedule:
-    - cron: '0 21 * * 1-5'
+    - cron: '15 21 * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -271,13 +271,15 @@ jobs:
       - name: 💾 Guardar Histórico Demo no Repositório
         continue-on-error: true
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add demo_signals_log.json
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: update demo signals log"
-            git pull --rebase -X theirs origin main || true
-            git push origin main
+          if [ -f demo_signals_log.json ]; then
+            git config --global user.name "github-actions[bot]"
+            git config --global user.email "github-actions[bot]@users.noreply.github.com"
+            git add demo_signals_log.json
+            if ! git diff --staged --quiet; then
+              git commit -m "chore: update demo signals log"
+              git pull --rebase -X theirs origin main || true
+              git push origin main
+            fi
           fi
 
       # ==========================================================
