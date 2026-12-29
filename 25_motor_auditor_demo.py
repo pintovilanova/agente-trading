@@ -1,9 +1,9 @@
 # ===================================================================================
 # SISTEMA DE TRADING INSTITUCIONAL - MOTOR 25: AUDITOR DEMO (SHADOW PORTFOLIO)
 # ===================================================================================
-# Guarda automaticamente as propostas diárias dos motores e audita, ao fim de
-# 3 a 4 dias úteis, quais ativaram, bateram Take Profit, Stop Loss ou Time-Stop.
-# Inclui:
+# Guarda automaticamente as propostas diárias dos motores e audita diariamente:
+# - Evolução do preço (PnL em % e R flutuante + histórico diário por vela)
+# - Quais ativaram, bateram Take Profit, Stop Loss ou Time-Stop (4 dias úteis)
 # - Filtro anti-duplicados por (motor, ticker)
 # - Trava por data (ultima_auditoria) para evitar contagem dupla no mesmo dia
 # - Retenção automática (todos os abertos + últimos 500 fechados)
@@ -88,6 +88,10 @@ def extrair_sinais_do_dia(data_str):
                     "status": "PENDENTE_DEMO",
                     "dias_decorridos": 0,
                     "ultima_auditoria": None,
+                    "preco_atual": None,
+                    "pnl_pct_atual": 0.0,
+                    "pnl_r_atual": 0.0,
+                    "historico_precos": [],
                     "preco_fecho": None,
                     "resultado_r": 0.0,
                     "resultado_pct": 0.0,
@@ -140,6 +144,8 @@ def auditar_registos(registos, data_hoje_str):
 
         r["dias_decorridos"] += 1
         r["ultima_auditoria"] = data_hoje_str
+        r["preco_atual"] = round(close_h, 2)
+        r.setdefault("historico_precos", [])
 
         # 1. Verifica ativação do Buy Stop
         if r["status"] == "PENDENTE_DEMO":
@@ -147,10 +153,37 @@ def auditar_registos(registos, data_hoje_str):
                 r["status"] = "ATIVA_DEMO"
             elif r["dias_decorridos"] >= DIAS_MAX_DEMO:
                 r["status"] = "EXPIRADA_DEMO"
+                r["historico_precos"].append({
+                    "data": data_hoje_str,
+                    "close": round(close_h, 2),
+                    "pnl_pct": 0.0,
+                    "pnl_r": 0.0,
+                })
+                continue
+            else:
+                # Ainda pendente: regista apenas o preço de fecho para referência
+                r["historico_precos"].append({
+                    "data": data_hoje_str,
+                    "close": round(close_h, 2),
+                    "pnl_pct": 0.0,
+                    "pnl_r": 0.0,
+                })
                 continue
 
-        # 2. Se estiver ativa em modo demo, verifica TP / Stop / Time-Stop
+        # 2. Se estiver ativa em modo demo, atualiza PnL flutuante e histórico diário
         if r["status"] == "ATIVA_DEMO":
+            pnl_pct = round(((close_h / r["gatilho"]) - 1) * 100, 2)
+            pnl_r = round((close_h - r["gatilho"]) / risco, 2)
+            r["pnl_pct_atual"] = pnl_pct
+            r["pnl_r_atual"] = pnl_r
+            r["historico_precos"].append({
+                "data": data_hoje_str,
+                "close": round(close_h, 2),
+                "pnl_pct": pnl_pct,
+                "pnl_r": pnl_r,
+            })
+
+            # Verifica TP / Stop / Time-Stop
             if low_h <= r["stop"]:
                 r["status"] = "LOSS_DEMO"
                 r["preco_fecho"] = round(r["stop"], 2)
@@ -164,8 +197,8 @@ def auditar_registos(registos, data_hoje_str):
             elif r["dias_decorridos"] >= DIAS_MAX_DEMO:
                 r["status"] = "TIME_STOP_DEMO"
                 r["preco_fecho"] = round(close_h, 2)
-                r["resultado_r"] = round((close_h - r["gatilho"]) / risco, 2)
-                r["resultado_pct"] = round(((close_h / r["gatilho"]) - 1) * 100, 2)
+                r["resultado_r"] = pnl_r
+                r["resultado_pct"] = pnl_pct
 
     return registos
 
@@ -213,13 +246,34 @@ def main():
 
     # 4. Gera relatório resumo para o Orquestrador 09
     fechados = [r for r in registos if r["status"] in ("WIN_DEMO", "LOSS_DEMO", "TIME_STOP_DEMO")]
+    ativas = [r for r in abertos if r["status"] == "ATIVA_DEMO"]
+
     linhas = [
         f"🧪 MOTOR 25 - AUDITORIA DEMO / SHADOW PORTFOLIO ({agora_dt.strftime('%d/%m/%Y %H:%M')})",
         "=" * 70,
         f"📥 Novos sinais registados hoje ({DIAS_MAX_DEMO}d úteis): {len(novos)} (Duplicados ignorados: {ignorados_dup})",
-        f"🗂️ Histórico retido: {len(abertos)} abertos | {len(fechados_todos)}/{MAX_FECHADOS} fechados",
+        f"🗂️ Histórico retido: {len(abertos)} abertos ({len(ativas)} ativas) | {len(fechados_todos)}/{MAX_FECHADOS} fechados",
         ""
     ]
+
+    # 4.1 Evolução Diária das Posições Ativas em Demo (Mark-to-Market)
+    if ativas:
+        pnl_r_flutuante = round(sum(r.get("pnl_r_atual", 0.0) for r in ativas), 2)
+        verdes = sum(1 for r in ativas if r.get("pnl_r_atual", 0.0) > 0)
+        linhas.append(f"📈 POSIÇÕES ATIVAS EM DEMO ({len(ativas)} trades | {verdes} em lucro | Saldo Flutuante: {pnl_r_flutuante:+.2f}R):")
+        ativas_ord = sorted(ativas, key=lambda x: x.get("pnl_r_atual", 0.0), reverse=True)
+        for r in ativas_ord:
+            p_atual = r.get("preco_atual")
+            p_str = f"${p_atual:.2f}" if p_atual is not None else "N/D"
+            pct = r.get("pnl_pct_atual", 0.0)
+            rr = r.get("pnl_r_atual", 0.0)
+            icone = "🟢" if rr > 0 else ("🔴" if rr < 0 else "⚪")
+            linhas.append(
+                f"- {icone} [{r['motor']}] {r['ticker']} (Dia {r['dias_decorridos']}/{DIAS_MAX_DEMO}) | "
+                f"Entrada: ${r['gatilho']:.2f} → Atual: {p_str} | "
+                f"PnL: {pct:+.2f}% ({rr:+.2f}R) | SL: ${r['stop']:.2f} / TP: ${r['tp']:.2f}"
+            )
+        linhas.append("")
 
     if not fechados:
         linhas.append("⏳ Ainda não existem trades demo encerradas (aguardar 3 a 4 dias úteis).")
