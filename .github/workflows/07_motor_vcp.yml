@@ -6,8 +6,8 @@ on:
 
   # 2. Execução Automática (Cron Job): 
   # Executa de Segunda a Sexta às 22:30 UTC.
-  schedule:
-    - cron: '30 22 * * 1-5'
+  #schedule:
+  #  - cron: '30 22 * * 1-5'
 
 jobs:
   run-vcp-engine:
