@@ -268,14 +268,16 @@ jobs:
         continue-on-error: true
         run: python 25_motor_auditor_demo.py
 
-      - name: 💾 Guardar histórico demo_signals_log.json
+      - name: 💾 Guardar Histórico Demo no Repositório
         continue-on-error: true
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          if [ -f demo_signals_log.json ]; then
-            git add demo_signals_log.json
-            git diff --staged --quiet || (git commit -m "chore: update demo signals log" && git push)
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add demo_signals_log.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update demo signals log"
+            git pull --rebase -X theirs origin main || true
+            git push origin main
           fi
 
       # ==========================================================
