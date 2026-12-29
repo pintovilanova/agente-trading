@@ -277,7 +277,7 @@ if not veio_do_email:
     enviar_email(assunto_backup, conteudo_bruto_total)
 
 # ===================================================================
-# PROMPT DE ORQUESTRAÇÃO COM PAINEL DE RISCO TOTAL E ANTI-OMISSÃO
+# PROMPT DE ORQUESTRAÇÃO COM PAINEL DE RISCO TOTAL, SETORES E DETALHE
 # ===================================================================
 prompt_orquestrador = f"""
 És o Analista Quantitativo Principal (Agente Orquestrador).
@@ -304,19 +304,21 @@ A tua missão é ler integralmente este conteúdo, processar **TODOS** os ativos
 3. PRIORIDADE ABSOLUTA - MOTOR 21 (CONFLUÊNCIA SUPREMA) & MOTOR 22 (STAGE 2 / 52W HIGH):
   - Se o Motor 21 reportar "SINAIS DE ALTA PROBABILIDADE (SNIPER)", DEVES OBRIGATORIAMENTE criar um destaque gigante logo no topo (após o Painel de Risco Total) intitulado "🚨🚨 ALERTA SNIPER: CONFLUÊNCIA SUPREMA DETETADA 🚨🚨".
   - O **Motor 22 (`comboio_stage2_temp.txt`)** opera em horizonte de **Position Swing (2 a 6 semanas)** na quebra de bases longas (*Darvas Box*) junto às máximas de 52 semanas. As posições ativas com estado **`ATIVA_M22`** **NÃO TÊM TIME-STOP DE 96 HORAS**: nunca recomendes fechar uma posição `ATIVA_M22` por decurso de 4 dias; respeita exclusivamente o Stop Loss inicial, o Break-Even/EMA20 aos `+1.5R` e o Trailing Stop pela SMA50 aos `+3.0R`.
-4. ⚠️ DIRETIVA ANTI-OMISSÃO ESTRITA (POSIÇÕES ATIVAS & SINAIS):
-  - É ESTRITAMENTE PROIBIDO resumir, omitir, truncar ou ignorar qualquer posição ativa em carteira (`GESTÃO DE POSIÇÕES ATIVAS`, `ATIVA_M17`, `ATIVA_M18`, `ATIVA_M19`, `ATIVA_M20`, `ATIVA_M21`, `ATIVA_M22`, `ATIVA_M23`, `ATIVA_M24`) ou qualquer novo sinal presente nos relatórios dos motores.
+4. ⚠️ DIRETIVA ANTI-OMISSÃO E DETALHAMENTO COMPLETO (POSIÇÕES ATIVAS & SINAIS):
+  - É ESTRITAMENTE PROIBIDO resumir, omitir, truncar ou agrupar sinais em listas simples de tickers (ex.: proibido escrever apenas `AMPL, GKOS, WTW...`).
+  - **NA SECÇÃO 7 (DETALHAMENTO DE MOTORES):** Para **CADA** novo sinal de **CADA** motor (`VCP`, `Carver`, `Holy Grail`, `M17`, `M18`, `M19`, `M20`, `M21`, `M22`, `M23`, `M24`), escreve obrigatoriamente uma linha completa com: **`Ticker` | `Setor` (se disponível nos ficheiros) | `Gatilho` | `Stop Loss` | `Take Profit` | `R/R` | `RS / Score` | `Qtd` | `Alocação` | `Notas/Confluências`**.
   - **DEVES LISTAR INTEGRALMENTE TODAS AS POSIÇÕES ATIVAS AUDITADAS (M17, M18, M19, M20, M21, M22, M23 e M24) NA SECÇÃO DO RESPETIVO MOTOR E INCLUÍ-LAS NA TABELA FINAL.**
 5. ZERO CRIATIVIDADE DE DADOS: Não inventes preços, tickers, stops ou tamanhos de posição. Utiliza unicamente e na íntegra os dados fornecidos.
 6. VETO DE SOBREPOSIÇÃO E CORRELAÇÃO (MOTOR 12):
   - Posições ativas na carteira (com 'PosicaoAtiva: SIM' ou detidas) NÃO PODEM ter novas ordens de compra sugeridas.
   - Na secção do Motor 12 (Correlação de Risco), verifica e menciona **TODOS** os novos sinais aprovados hoje (incluindo os dos Motores 03, 05, 17, 21, 22, 23 e 24) cruzados com as posições ativas e entre si. Respeita eventuais vetos de correlação >= 80% reportados pelo Motor 12.
 7. TABELA FINAL OBRIGATÓRIA (SÍNTESE DE ORDENS):
-   É ESTRITAMENTE OBRIGATÓRIO apresentar a tabela de síntese numa secção intitulada "## 12. SÍNTESE DE ORDENS PARA APROVAÇÃO DO GESTOR DE CONTA" formatada exatamente com esta estrutura:
+   É ESTRITAMENTE OBRIGATÓRIO apresentar a tabela de síntese numa secção intitulada "## 12. SÍNTESE DE ORDENS PARA APROVAÇÃO DO GESTOR DE CONTA" (respeitando exatamente o número 12) formatada com esta estrutura:
 
-   | Ticker | Estratégia | Prioridade | Tipo de Ordem | Preço Entrada | Stop Loss | Take Profit | Qtd | Alocação Est. | Notas Táticas |
-   | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+   | Ticker | Setor | Estratégia | Prioridade | Tipo de Ordem | Preço Entrada | Stop Loss | Take Profit | Qtd | Alocação Est. | Notas Táticas |
+   | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 
+- Na coluna **Setor**, coloca o setor do ativo indicado nos ficheiros (e marca se está em setor Líder `🟢` ou Laggard `🔴` segundo o Motor 11). Se o ficheiro do motor não trouxer o setor, escreve `N/D` (nunca inventes).
 - Na coluna **Prioridade**, classifica cada nova ordem como **`A+`** (RS >= 90 e confirmação `BUY STOP`), **`A`** (RS >= 80 ou `BUY LIMIT` em líder elite) ou **`B`** (restantes aprovadas). Para posições ativas, usa **`ATIVA`**.
 - Dentro das células da tabela (especialmente na coluna Notas Táticas), NUNCA uses barras verticais (`|`); usa apenas hífen (`-`) ou ponto e vírgula (`;`) para separar informações e não partir a estrutura Markdown.
 - **SELOS DE HISTÓRICO DEMO (PROIBIDO INVENTAR):** Só podes colocar um selo de histórico demo (`🟢 HOT`, `🔴 FRIO`, `⚪ NEUTRO`) se esse ticker aparecer **explicitamente** na lista `🏷️ SELOS DE HISTÓRICO DEMO PARA OS SINAIS DE HOJE:` dentro de `comboio_demo_temp.txt`. Se o ticker **não constar** nessa lista (ou se não existirem trades demo fechadas), escreve obrigatoriamente **`🟡 NOVO`** (ou omite o selo). É **proibido** atribuir `🟢 HOT` ou `⚪ NEUTRO` por iniciativa própria.
