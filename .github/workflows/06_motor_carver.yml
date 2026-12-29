@@ -1,9 +1,9 @@
 name: 06 - 🏄‍♂️ Motor Fast Trend Carver (Velocidade / Apanhar a tendência rápida)
 
 on:
-  schedule:
+  #schedule:
     # Corre de segunda a sexta às 14:00 UTC (Aproximadamente 15:00 em Lisboa)
-    - cron: '0 14 * * 1-5'
+    #- cron: '0 14 * * 1-5'
   workflow_dispatch: # Permite execução manual a qualquer momento no GitHub
 
 jobs:
