@@ -1,9 +1,9 @@
 name: Motor de Earnings Drift (PEAD)
 
 on:
-  schedule:
+  #schedule:
     # Corre de 2ª a 6ª feira às 21:15 (logo após o fecho do mercado US às 21:00)
-    - cron: '15 21 * * 1-5'
+   # - cron: '15 21 * * 1-5'
   workflow_dispatch:
 
 jobs:
