@@ -1,9 +1,9 @@
 name: 13 - 🌪️ Monitor Intradiário de Exaustão Climática
 
 on:
-  schedule:
+  #schedule:
     # Executa às 14:30, 16:30, 18:30 e 20:30 UTC de Segunda a Sexta (Mercado US)
-    - cron: '30 14,16,18,20 * * 1-5'
+    #- cron: '30 14,16,18,20 * * 1-5'
   workflow_dispatch: # Permite disparo manual
 
 jobs:
