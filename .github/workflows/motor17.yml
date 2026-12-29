@@ -3,7 +3,7 @@ name: TESTE 19⚡ Pipeline Tática - Hit and Run
 on:
   schedule:
     # Executa de Segunda a Sexta às 21:15 (Hora de Lisboa / 21:15 UTC no Inverno)
-    - cron: '15 21 * * 1-5'
+    #- cron: '15 21 * * 1-5'
   workflow_dispatch: # Permite execução manual no GitHub
 
 jobs:
