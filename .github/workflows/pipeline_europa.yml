@@ -2,9 +2,9 @@ name: 01 - 💶 Extrator Europa (Extração do mercado europeu)
 
 on:
   workflow_dispatch: # Permite executar manualmente no GitHub
-  schedule:
+  #schedule:
     # Executa de segunda a sexta-feira às 16:30 UTC (ajusta o cron conforme a tua preferência horária)
-    - cron: '30 18 * * 1-5'
+    #- cron: '30 18 * * 1-5'
 
 jobs:
   executar-pipeline-europa:
