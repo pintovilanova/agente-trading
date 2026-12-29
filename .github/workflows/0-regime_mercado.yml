@@ -1,9 +1,9 @@
 name: 00 -🛡️⚡Motor de Regime de Mercado (Macro)
 
 on:
-  schedule:
+  #schedule:
     # Executa de segunda a sexta-feira às 21:00 UTC
-    - cron: '0 21 * * 1-5'
+   # - cron: '0 21 * * 1-5'
   workflow_dispatch: # Permite executar manualmente a partir do botão no GitHub
 
 jobs:
