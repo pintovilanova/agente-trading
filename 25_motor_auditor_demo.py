@@ -314,27 +314,44 @@ def main():
                 f"{r['resultado_pct']:+.2f}% ({r['resultado_r']:+.2f}R)"
             )
 
-    # 5. Etiquetas de Histórico para os Sinais de Hoje (Feedback Loop)
+    # 5. Etiquetas de Histórico & Alertas de Reincidência para os Sinais de Hoje
     if novos:
         linhas.append("\n🏷️ SELOS DE HISTÓRICO DEMO PARA OS SINAIS DE HOJE:")
         for s in novos:
             t = s["ticker"]
             m = s["motor"]
-            hist_t = [r for r in fechados if r["ticker"] == t]
-            hist_m = [r for r in fechados if r["motor"] == m]
 
-            # Selo da Empresa
-            if len(hist_t) < 2:
-                selo_t = "🟡 NOVO"
-            else:
-                wr_t = sum(1 for r in hist_t if r["resultado_r"] > 0) / len(hist_t) * 100
+            # Histórico recente do ticker (últimas 5 trades fechadas)
+            hist_t = [r for r in fechados if r["ticker"] == t][-5:]
+            # Verifica também se existe posição demo aberta agora a perder
+            aberta_neg = [
+                r for r in ativas
+                if r["ticker"] == t and r.get("pnl_r_atual", 0.0) <= -0.5
+            ]
+
+            hist_m = [r for r in fechados if r["motor"] == m][-10:]
+
+            # Classificação do Ativo
+            if len(hist_t) >= 2:
+                wins_t = sum(1 for r in hist_t if r["resultado_r"] > 0)
+                losses_t = sum(1 for r in hist_t if r["resultado_r"] < 0)
+                wr_t = (wins_t / len(hist_t)) * 100
                 saldo_t = sum(r["resultado_r"] for r in hist_t)
-                if wr_t >= 66 and saldo_t > 0:
+                ultimas_2 = [r["resultado_r"] for r in hist_t[-2:]]
+
+                if (len(ultimas_2) == 2 and all(x < 0 for x in ultimas_2)) or saldo_t <= -1.5 or (losses_t >= 2 and wr_t <= 33):
+                    selo_t = f"🔴 BLOQUEIO TÁTICO ({losses_t} falhas/{len(hist_t)} | {saldo_t:+.1f}R) -> EVITAR/REDUZIR"
+                elif hist_t[-1]["resultado_r"] < 0:
+                    selo_t = f"🟠 ALERTA ({wins_t}/{len(hist_t)} | {saldo_t:+.1f}R) -> Última falhou"
+                elif wr_t >= 66 and saldo_t > 0:
                     selo_t = f"🟢 HOT ({wr_t:.0f}% | {saldo_t:+.1f}R)"
-                elif wr_t <= 33 or saldo_t <= -1.5:
-                    selo_t = f"🔴 FRIO ({wr_t:.0f}% | {saldo_t:+.1f}R)"
                 else:
                     selo_t = f"⚪ NEUTRO ({wr_t:.0f}% | {saldo_t:+.1f}R)"
+            elif aberta_neg:
+                p_r = aberta_neg[-1].get("pnl_r_atual", 0.0)
+                selo_t = f"🟠 ALERTA (Ativa em Demo a {p_r:+.2f}R)"
+            else:
+                selo_t = "🟡 NOVO"
 
             # Selo do Motor
             if len(hist_m) >= 5:
@@ -344,7 +361,6 @@ def main():
                 selo_m = "⏳ MOTOR EM TESTE"
 
             linhas.append(f"- [{m}] {t}: {selo_t} | {selo_m}")
-
     # 6. Grava e imprime tudo no comboio_demo_temp.txt
     relatorio = "\n".join(linhas) + "\n"
     with open(FICHEIRO_SAIDA, "w", encoding="utf-8") as f:
