@@ -68,6 +68,41 @@ def buscar_configs_sheets():
 configs_dict = buscar_configs_sheets()
 
 
+# Função Auxiliar para extrair os Stops oficiais diretamente de comboio_temp.txt (sem passar pela IA)
+def extrair_stops_oficiais(caminho_ficheiro="comboio_temp.txt"):
+    if not os.path.exists(caminho_ficheiro):
+        return ""
+    try:
+        with open(caminho_ficheiro, "r", encoding="utf-8") as f:
+            linhas = f.readlines()
+
+        bloco = []
+        capturando = False
+        for linha in linhas:
+            if "GESTÃO DE POSIÇÕES ATIVAS:" in linha:
+                capturando = True
+                continue
+            if capturando:
+                linha_limpa = linha.strip()
+                if linha_limpa.startswith("-----") or (not linha_limpa and bloco):
+                    break
+                if linha_limpa.startswith("📌"):
+                    bloco.append(f"- {linha_limpa}")
+
+        if not bloco:
+            return ""
+
+        cabecalho = (
+            "\n\n---\n"
+            "## 🔒 CONFERÊNCIA OFICIAL DE STOPS E POSIÇÕES ATIVAS (FONTE DIRETA: PYTHON / SHEETS)\n"
+            "*Este bloco é gerado diretamente a partir de `comboio_temp.txt` (sem intervenção da IA) para garantir 100% de fiabilidade nos Stops antes da execução na corretora:*\n\n"
+        )
+        return cabecalho + "\n".join(bloco) + "\n"
+    except Exception as e:
+        print(f"[AVISO] Não foi possível extrair os stops oficiais: {e}")
+        return ""
+
+
 # Função Auxiliar de Envio de Email (SMTP)
 def enviar_email(assunto, corpo_texto):
     if not EMAIL_USER or not EMAIL_PASS:
@@ -379,6 +414,11 @@ if not relatorio_final:
     enviar_email(assunto_erro, corpo_erro)
     enviar_alerta(f"⚠️ *ORQUESTRADOR IA ({data_hoje})*\n\nFalha na comunicação com a API Gemini. Os dados brutos foram enviados para o teu e-mail de backup.")
     sys.exit(0)
+
+# Anexa o bloco determinístico (lido em Python puro de comboio_temp.txt) ao fim do relatório
+bloco_stops_oficiais = extrair_stops_oficiais("comboio_temp.txt")
+if bloco_stops_oficiais:
+    relatorio_final = relatorio_final + bloco_stops_oficiais
 
 # ===================================================================
 # 6. ENVIAR EMAIL E NOTIFICAÇÃO CURTA NO TELEGRAM (VIA F01_notificador_telegram)
