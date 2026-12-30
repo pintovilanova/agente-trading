@@ -308,10 +308,31 @@ def main():
 
         linhas.append("\n📋 ÚLTIMAS TRADES DEMO ENCERRADAS (Janela 3–4 dias):")
         for r in fechados[-15:]:
+            res_r = r.get("resultado_r", 0.0)
+            if res_r > 0:
+                icone = "🟢"
+                res_txt = f"**{r['resultado_pct']:+.2f}% ({res_r:+.2f}R)**"
+            elif res_r < 0:
+                icone = "🔴"
+                res_txt = f"{r['resultado_pct']:+.2f}% ({res_r:+.2f}R)"
+            else:
+                icone = "⚪"
+                res_txt = f"{r['resultado_pct']:+.2f}% ({res_r:+.2f}R)"
+
+            status_txt = r["status"]
+            if status_txt == "WIN_DEMO":
+                status_icon = "✅ WIN_DEMO"
+            elif status_txt == "LOSS_DEMO":
+                status_icon = "❌ LOSS_DEMO"
+            elif status_txt == "TIME_STOP_DEMO":
+                status_icon = "⏱️ TIME_STOP_DEMO"
+            else:
+                status_icon = status_txt
+
             linhas.append(
-                f"- [{r['motor']}] {r['ticker']} ({r['data_sinal']}) -> {r['status']} | "
+                f"- {icone} [{r['motor']}] {r['ticker']} ({r['data_sinal']}) -> {status_icon} | "
                 f"Entrada: ${r['gatilho']:.2f} | Fecho: ${r['preco_fecho']:.2f} | "
-                f"{r['resultado_pct']:+.2f}% ({r['resultado_r']:+.2f}R)"
+                f"{res_txt}"
             )
 
     # 5. Etiquetas de Histórico & Alertas de Reincidência para os Sinais de Hoje
@@ -361,6 +382,7 @@ def main():
                 selo_m = "⏳ MOTOR EM TESTE"
 
             linhas.append(f"- [{m}] {t}: {selo_t} | {selo_m}")
+
     # 6. Grava e imprime tudo no comboio_demo_temp.txt
     relatorio = "\n".join(linhas) + "\n"
     with open(FICHEIRO_SAIDA, "w", encoding="utf-8") as f:
