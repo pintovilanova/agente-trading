@@ -366,6 +366,7 @@ A tua missão é ler integralmente este conteúdo, processar **TODOS** os ativos
 8. AUDITORIA DEMO / SHADOW PORTFOLIO (MOTOR 25 - `comboio_demo_temp.txt`):
 - Inclui uma secção final curta após a tabela intitulada **"## 13. AUDITORIA DEMO (SHADOW PORTFOLIO - 3 A 4 DIAS)"**.
   - Apresenta o Win Rate global, o desempenho por motor, o Ranking de Confiabilidade por Empresa e as últimas trades encerradas exatamente como vieram em `comboio_demo_temp.txt`.
+  - Nas últimas trades encerradas, **preserva exatamente os ícones de cor (`🟢`, `🔴`, `⚪`, `✅`, `❌`, `⏱️`)** vindos de `comboio_demo_temp.txt` e coloca o resultado em **negrito** nas trades com lucro (`> 0R`).
 
 DADOS RECOLHIDOS HOJE NOS FICHEIROS:
 {conteudo_bruto_total}
