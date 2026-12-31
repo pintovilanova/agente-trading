@@ -1937,5 +1937,24 @@
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0
+  },
+  {
+    "id": "2026-12-31_M19_SQUEEZE_QLYS",
+    "data_sinal": "2026-12-31",
+    "motor": "M19_SQUEEZE",
+    "ticker": "QLYS",
+    "gatilho": 264.13,
+    "stop": 243.99,
+    "tp": 289.3,
+    "status": "PENDENTE_DEMO",
+    "dias_decorridos": 0,
+    "ultima_auditoria": null,
+    "preco_atual": null,
+    "pnl_pct_atual": 0.0,
+    "pnl_r_atual": 0.0,
+    "historico_precos": [],
+    "preco_fecho": null,
+    "resultado_r": 0.0,
+    "resultado_pct": 0.0
   }
 ]
