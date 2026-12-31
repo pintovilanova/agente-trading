@@ -131,10 +131,10 @@ def buscar_dados_completos():
 def verificar_regime_mercado():
     """
     Avalia o regime do SPY e devolve parâmetros adaptativos equilibrados para Pullbacks à EMA 20:
-    - Expansão (SPY > EMA20): TP 1.75R | RS >= 65 | Fator Lote 1.0 (ou 0.60 se VIX > 25)
-    - Corretivo/Lateral (SMA200 < SPY <= EMA20): TP 1.25R | RS >= 75 | Fator Lote 0.60 (ou 0.40 se VIX > 25)
-    - Baixista Seletivo (SPY < SMA200 e VIX <= 32): TP 1.25R | RS >= 85 | Fator Lote 0.35
-    - Crash <= -2.50% / VIX > 32: Bloqueia novas entradas
+- Expansão (SPY > EMA20): TP 1.75R | RS >= 65 | Fator Lote 1.0 (ou 0.60 se VIX > 25)
+- Corretivo/Lateral (SMA200 < SPY <= EMA20): TP 1.25R | RS >= 75 | Fator Lote 0.60 (ou 0.40 se VIX > 25)
+- Baixista Seletivo (SPY < SMA200 e VIX <= 32): TP 1.25R | RS >= 85 | Fator Lote 0.35
+- Crash <= -2.50% / VIX > 32: Bloqueia novas entradas
     """
     regime_default = {
         "autorizado": True,
@@ -425,16 +425,16 @@ for chave_pos, info in posicoes_ativas_dict.items():
                 
             qtd = info.get("quantidade", "N/A")
             
-            # Proteção Break-Even apenas aos +1.0R (dá espaço para o pullback retomar a tendência)
+            # Proteção Break-Even apenas aos +1.0R E garantindo que o preço atual está ACIMA do BE
             be_calculado = round(entrada * 1.0005, 2)
             patamar_lucro_1r = entrada + (risco_inicial * 1.0)
             em_lucro_protegido = (
                 (stop >= entrada) or 
-                (risco_inicial > 0 and maxima_efetiva >= patamar_lucro_1r and preco_atual > entrada)
+                (risco_inicial > 0 and maxima_efetiva >= patamar_lucro_1r and preco_atual > be_calculado)
             )
 
             sugestao_stop = stop
-            if em_lucro_protegido and be_calculado > stop:
+            if em_lucro_protegido and be_calculado > stop and preco_atual > be_calculado:
                 sugestao_stop = be_calculado
 
             # Trailing Stop dinâmico para extensão de vencedores
@@ -464,7 +464,7 @@ for chave_pos, info in posicoes_ativas_dict.items():
                     acao = f"⚠️ ÚLTIMO DIA (4.º dia) EM NEGATIVO (${preco_atual} < ${entrada}). Se não recuperar no fecho, encerrar antecipadamente para poupar risco | Stop: ${stop}."
                 else:
                     acao = f"⚠️ ÚLTIMO DIA DA JANELA (4.º dia). Se não arrancar hoje rumo a {label_alvo}, preparar saída no fecho | Stop: ${stop}."
-            elif sugestao_stop > stop and preco_atual > entrada:
+            elif sugestao_stop > stop and preco_atual > sugestao_stop:
                 acao = f"🛡️ PROTEGER POSIÇÃO{tag_tempo}. +1.0R Atingido! Sobe o Stop para Break-Even: ${sugestao_stop} | Alvo: {label_alvo}."
             else:
                 acao = f"⏳ MANTER POSIÇÃO (Pullback EMA 20{tag_tempo}). Alvo: {label_alvo} | Stop: ${stop}."
