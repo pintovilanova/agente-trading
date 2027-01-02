@@ -1271,9 +1271,9 @@
     "gatilho": 22.63,
     "stop": 20.28,
     "tp": 26.15,
-    "status": "PENDENTE_DEMO",
-    "dias_decorridos": 3,
-    "ultima_auditoria": "2027-01-01",
+    "status": "EXPIRADA_DEMO",
+    "dias_decorridos": 4,
+    "ultima_auditoria": "2027-01-02",
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0,
@@ -1296,6 +1296,12 @@
         "close": 21.43,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
+        "close": 21.43,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
       }
     ]
   },
@@ -1307,9 +1313,9 @@
     "gatilho": 143.35,
     "stop": 136.41,
     "tp": 153.76,
-    "status": "PENDENTE_DEMO",
-    "dias_decorridos": 3,
-    "ultima_auditoria": "2027-01-01",
+    "status": "EXPIRADA_DEMO",
+    "dias_decorridos": 4,
+    "ultima_auditoria": "2027-01-02",
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0,
@@ -1332,6 +1338,12 @@
         "close": 136.17,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
+        "close": 136.17,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
       }
     ]
   },
@@ -1343,12 +1355,12 @@
     "gatilho": 253.91,
     "stop": 225.75,
     "tp": 303.19,
-    "status": "ATIVA_DEMO",
-    "dias_decorridos": 3,
-    "ultima_auditoria": "2027-01-01",
-    "preco_fecho": null,
-    "resultado_r": 0.0,
-    "resultado_pct": 0.0,
+    "status": "TIME_STOP_DEMO",
+    "dias_decorridos": 4,
+    "ultima_auditoria": "2027-01-02",
+    "preco_fecho": 255.01,
+    "resultado_r": 0.04,
+    "resultado_pct": 0.43,
     "preco_atual": 255.01,
     "historico_precos": [
       {
@@ -1368,6 +1380,12 @@
         "close": 255.01,
         "pnl_pct": 0.43,
         "pnl_r": 0.04
+      },
+      {
+        "data": "2027-01-02",
+        "close": 255.01,
+        "pnl_pct": 0.43,
+        "pnl_r": 0.04
       }
     ],
     "pnl_pct_atual": 0.43,
@@ -1381,9 +1399,9 @@
     "gatilho": 43.4,
     "stop": 41.52,
     "tp": 46.69,
-    "status": "PENDENTE_DEMO",
-    "dias_decorridos": 3,
-    "ultima_auditoria": "2027-01-01",
+    "status": "EXPIRADA_DEMO",
+    "dias_decorridos": 4,
+    "ultima_auditoria": "2027-01-02",
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0,
@@ -1406,6 +1424,12 @@
         "close": 41.92,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
+        "close": 41.92,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
       }
     ]
   },
@@ -1417,9 +1441,9 @@
     "gatilho": 47.37,
     "stop": 45.08,
     "tp": 50.8,
-    "status": "PENDENTE_DEMO",
-    "dias_decorridos": 3,
-    "ultima_auditoria": "2027-01-01",
+    "status": "EXPIRADA_DEMO",
+    "dias_decorridos": 4,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 45.96,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1441,6 +1465,12 @@
         "close": 45.96,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
+        "close": 45.96,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
       }
     ],
     "preco_fecho": null,
@@ -1456,8 +1486,8 @@
     "stop": 226.0,
     "tp": 295.77,
     "status": "ATIVA_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 255.01,
     "pnl_pct_atual": 0.43,
     "pnl_r_atual": 0.04,
@@ -1470,6 +1500,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 255.01,
+        "pnl_pct": 0.43,
+        "pnl_r": 0.04
+      },
+      {
+        "data": "2027-01-02",
         "close": 255.01,
         "pnl_pct": 0.43,
         "pnl_r": 0.04
@@ -1488,8 +1524,8 @@
     "stop": 18.05,
     "tp": 21.23,
     "status": "ATIVA_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 19.51,
     "pnl_pct_atual": 0.98,
     "pnl_r_atual": 0.15,
@@ -1502,6 +1538,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 19.51,
+        "pnl_pct": 0.98,
+        "pnl_r": 0.15
+      },
+      {
+        "data": "2027-01-02",
         "close": 19.51,
         "pnl_pct": 0.98,
         "pnl_r": 0.15
@@ -1520,8 +1562,8 @@
     "stop": 146.66,
     "tp": 166.24,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 147.44,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1534,6 +1576,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 147.44,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 147.44,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -1552,8 +1600,8 @@
     "stop": 57.7,
     "tp": 63.12,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 58.72,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1566,6 +1614,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 58.72,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 58.72,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -1584,8 +1638,8 @@
     "stop": 45.64,
     "tp": 48.77,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 45.94,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1598,6 +1652,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 45.94,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 45.94,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -1616,8 +1676,8 @@
     "stop": 41.48,
     "tp": 46.28,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 41.92,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1630,6 +1690,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 41.92,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 41.92,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -1648,8 +1714,8 @@
     "stop": 115.56,
     "tp": 123.45,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 115.96,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1662,6 +1728,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 115.96,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 115.96,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -1680,8 +1752,8 @@
     "stop": 175.5,
     "tp": 195.35,
     "status": "ATIVA_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 178.1,
     "pnl_pct_atual": -2.53,
     "pnl_r_atual": -0.64,
@@ -1694,6 +1766,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 178.1,
+        "pnl_pct": -2.53,
+        "pnl_r": -0.64
+      },
+      {
+        "data": "2027-01-02",
         "close": 178.1,
         "pnl_pct": -2.53,
         "pnl_r": -0.64
@@ -1712,8 +1790,8 @@
     "stop": 45.69,
     "tp": 48.99,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 45.94,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1726,6 +1804,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 45.94,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 45.94,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -1744,8 +1828,8 @@
     "stop": 247.93,
     "tp": 277.85,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 253.47,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1758,6 +1842,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 253.47,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 253.47,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -1776,8 +1866,8 @@
     "stop": 263.59,
     "tp": 336.75,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 273.18,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1790,6 +1880,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 273.18,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 273.18,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -1808,8 +1904,8 @@
     "stop": 195.83,
     "tp": 202.19,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 197.14,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1822,6 +1918,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 197.14,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 197.14,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -1840,8 +1942,8 @@
     "stop": 315.09,
     "tp": 354.17,
     "status": "ATIVA_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 323.8,
     "pnl_pct_atual": -0.33,
     "pnl_r_atual": -0.11,
@@ -1854,6 +1956,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 323.8,
+        "pnl_pct": -0.33,
+        "pnl_r": -0.11
+      },
+      {
+        "data": "2027-01-02",
         "close": 323.8,
         "pnl_pct": -0.33,
         "pnl_r": -0.11
@@ -1872,8 +1980,8 @@
     "stop": 131.77,
     "tp": 151.81,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 133.12,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1886,6 +1994,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 133.12,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 133.12,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -1904,8 +2018,8 @@
     "stop": 24.53,
     "tp": 28.07,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 25.51,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1918,6 +2032,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 25.51,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 25.51,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -1936,8 +2056,8 @@
     "stop": 97.93,
     "tp": 107.29,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 100.79,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1950,6 +2070,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 100.79,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 100.79,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -1968,8 +2094,8 @@
     "stop": 35.09,
     "tp": 38.51,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 35.93,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -1982,6 +2108,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 35.93,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 35.93,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -2000,8 +2132,8 @@
     "stop": 245.63,
     "tp": 267.03,
     "status": "ATIVA_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 253.47,
     "pnl_pct_atual": -1.12,
     "pnl_r_atual": -0.27,
@@ -2014,6 +2146,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 253.47,
+        "pnl_pct": -1.12,
+        "pnl_r": -0.27
+      },
+      {
+        "data": "2027-01-02",
         "close": 253.47,
         "pnl_pct": -1.12,
         "pnl_r": -0.27
@@ -2032,8 +2170,8 @@
     "stop": 690.2,
     "tp": 755.48,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 703.13,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -2046,6 +2184,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 703.13,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 703.13,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -2064,8 +2208,8 @@
     "stop": 178.44,
     "tp": 205.53,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 185.14,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -2078,6 +2222,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 185.14,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 185.14,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -2096,8 +2246,8 @@
     "stop": 195.99,
     "tp": 199.61,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 197.14,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -2110,6 +2260,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 197.14,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 197.14,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -2128,8 +2284,8 @@
     "stop": 76.32,
     "tp": 85.45,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 77.39,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -2142,6 +2298,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 77.39,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 77.39,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -2160,8 +2322,8 @@
     "stop": 467.24,
     "tp": 499.62,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 2,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 3,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 470.33,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
@@ -2174,6 +2336,12 @@
       },
       {
         "data": "2027-01-01",
+        "close": 470.33,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 470.33,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -2192,14 +2360,20 @@
     "stop": 15.7,
     "tp": 17.63,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 1,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 2,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 15.85,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
     "historico_precos": [
       {
         "data": "2027-01-01",
+        "close": 15.85,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 15.85,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -2218,14 +2392,20 @@
     "stop": 243.99,
     "tp": 289.3,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 1,
-    "ultima_auditoria": "2027-01-01",
+    "dias_decorridos": 2,
+    "ultima_auditoria": "2027-01-02",
     "preco_atual": 250.96,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
     "historico_precos": [
       {
         "data": "2027-01-01",
+        "close": 250.96,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      },
+      {
+        "data": "2027-01-02",
         "close": 250.96,
         "pnl_pct": 0.0,
         "pnl_r": 0.0
@@ -2244,12 +2424,19 @@
     "stop": 15.28,
     "tp": 16.98,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 0,
-    "ultima_auditoria": null,
-    "preco_atual": null,
+    "dias_decorridos": 1,
+    "ultima_auditoria": "2027-01-02",
+    "preco_atual": 15.85,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
-    "historico_precos": [],
+    "historico_precos": [
+      {
+        "data": "2027-01-02",
+        "close": 15.85,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      }
+    ],
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0
@@ -2263,12 +2450,19 @@
     "stop": 163.18,
     "tp": 193.64,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 0,
-    "ultima_auditoria": null,
-    "preco_atual": null,
+    "dias_decorridos": 1,
+    "ultima_auditoria": "2027-01-02",
+    "preco_atual": 175.84,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
-    "historico_precos": [],
+    "historico_precos": [
+      {
+        "data": "2027-01-02",
+        "close": 175.84,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      }
+    ],
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0
@@ -2282,12 +2476,19 @@
     "stop": 431.42,
     "tp": 456.1,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 0,
-    "ultima_auditoria": null,
-    "preco_atual": null,
+    "dias_decorridos": 1,
+    "ultima_auditoria": "2027-01-02",
+    "preco_atual": 434.24,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
-    "historico_precos": [],
+    "historico_precos": [
+      {
+        "data": "2027-01-02",
+        "close": 434.24,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      }
+    ],
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0
@@ -2301,12 +2502,19 @@
     "stop": 18.52,
     "tp": 21.2,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 0,
-    "ultima_auditoria": null,
-    "preco_atual": null,
+    "dias_decorridos": 1,
+    "ultima_auditoria": "2027-01-02",
+    "preco_atual": 19.51,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
-    "historico_precos": [],
+    "historico_precos": [
+      {
+        "data": "2027-01-02",
+        "close": 19.51,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      }
+    ],
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0
@@ -2320,12 +2528,19 @@
     "stop": 1010.01,
     "tp": 1086.26,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 0,
-    "ultima_auditoria": null,
-    "preco_atual": null,
+    "dias_decorridos": 1,
+    "ultima_auditoria": "2027-01-02",
+    "preco_atual": 1026.73,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
-    "historico_precos": [],
+    "historico_precos": [
+      {
+        "data": "2027-01-02",
+        "close": 1026.73,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      }
+    ],
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0
@@ -2339,12 +2554,19 @@
     "stop": 24.08,
     "tp": 27.93,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 0,
-    "ultima_auditoria": null,
-    "preco_atual": null,
+    "dias_decorridos": 1,
+    "ultima_auditoria": "2027-01-02",
+    "preco_atual": 25.51,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
-    "historico_precos": [],
+    "historico_precos": [
+      {
+        "data": "2027-01-02",
+        "close": 25.51,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      }
+    ],
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0
@@ -2358,12 +2580,19 @@
     "stop": 177.26,
     "tp": 186.75,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 0,
-    "ultima_auditoria": null,
-    "preco_atual": null,
+    "dias_decorridos": 1,
+    "ultima_auditoria": "2027-01-02",
+    "preco_atual": 179.72,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
-    "historico_precos": [],
+    "historico_precos": [
+      {
+        "data": "2027-01-02",
+        "close": 179.72,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      }
+    ],
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0
@@ -2377,12 +2606,19 @@
     "stop": 309.9,
     "tp": 336.31,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 0,
-    "ultima_auditoria": null,
-    "preco_atual": null,
+    "dias_decorridos": 1,
+    "ultima_auditoria": "2027-01-02",
+    "preco_atual": 311.78,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
-    "historico_precos": [],
+    "historico_precos": [
+      {
+        "data": "2027-01-02",
+        "close": 311.78,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      }
+    ],
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0
@@ -2396,12 +2632,19 @@
     "stop": 88.58,
     "tp": 95.56,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 0,
-    "ultima_auditoria": null,
-    "preco_atual": null,
+    "dias_decorridos": 1,
+    "ultima_auditoria": "2027-01-02",
+    "preco_atual": 89.82,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
-    "historico_precos": [],
+    "historico_precos": [
+      {
+        "data": "2027-01-02",
+        "close": 89.82,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      }
+    ],
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0
@@ -2415,12 +2658,19 @@
     "stop": 142.24,
     "tp": 158.6,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 0,
-    "ultima_auditoria": null,
-    "preco_atual": null,
+    "dias_decorridos": 1,
+    "ultima_auditoria": "2027-01-02",
+    "preco_atual": 147.44,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
-    "historico_precos": [],
+    "historico_precos": [
+      {
+        "data": "2027-01-02",
+        "close": 147.44,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      }
+    ],
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0
@@ -2434,12 +2684,19 @@
     "stop": 64.56,
     "tp": 69.39,
     "status": "PENDENTE_DEMO",
-    "dias_decorridos": 0,
-    "ultima_auditoria": null,
-    "preco_atual": null,
+    "dias_decorridos": 1,
+    "ultima_auditoria": "2027-01-02",
+    "preco_atual": 65.56,
     "pnl_pct_atual": 0.0,
     "pnl_r_atual": 0.0,
-    "historico_precos": [],
+    "historico_precos": [
+      {
+        "data": "2027-01-02",
+        "close": 65.56,
+        "pnl_pct": 0.0,
+        "pnl_r": 0.0
+      }
+    ],
     "preco_fecho": null,
     "resultado_r": 0.0,
     "resultado_pct": 0.0
